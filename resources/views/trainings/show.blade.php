@@ -1,8 +1,10 @@
 @php
     $thumbnail = $training->thumbnail
-        ? (\Illuminate\Support\Str::startsWith($training->thumbnail, ['http://', 'https://', 'images/'])
-            ? asset($training->thumbnail)
-            : asset('storage/'.$training->thumbnail))
+        ? (\Illuminate\Support\Str::startsWith($training->thumbnail, ['http://', 'https://'])
+            ? asset('images/landing-training.jpg')
+            : (\Illuminate\Support\Str::startsWith($training->thumbnail, 'images/')
+                ? asset($training->thumbnail)
+                : asset('storage/'.$training->thumbnail)))
         : null;
     $enrollmentCount = $training->enrollments_count ?? $training->enrollments()->count();
     $mentorInitials = \Illuminate\Support\Str::of($training->mentor_name)->explode(' ')->filter()->take(2)->map(fn ($part) => mb_substr($part, 0, 1))->implode('');

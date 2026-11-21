@@ -40,9 +40,8 @@
         <!-- Sidebar Deep Teal (Matches 12-beranda.png) -->
         <aside
             id="app-navigation"
-            x-cloak
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-            class="x-sidebar fixed inset-y-0 left-0 z-50 flex h-full w-64 shrink-0 flex-col justify-between overflow-hidden bg-[#124143] px-4 py-6 text-[#F5F3EE] shadow-xl transition-transform duration-200 ease-in-out lg:translate-x-0">
+            class="x-sidebar fixed inset-y-0 left-0 z-50 flex h-full w-64 shrink-0 -translate-x-full flex-col justify-between overflow-hidden bg-[#124143] px-4 py-6 text-[#F5F3EE] shadow-xl transition-transform duration-200 ease-in-out lg:translate-x-0">
 
             <div class="min-h-0 flex-1 overflow-y-auto">
                 <!-- Header / Logo -->
@@ -114,7 +113,9 @@
                     <!-- 6. Notifikasi -->
                     @php
                         $isNotifikasi = request()->routeIs('notifikasi.*');
-                        $unreadCount = auth()->user()->unreadNotificationsCount();
+                        $unreadCount = isset($unreadNotificationsCount)
+                            ? $unreadNotificationsCount
+                            : auth()->user()->unreadNotificationsCount();
                     @endphp
                     <a href="{{ route('notifikasi.index') }}" @if($isNotifikasi) aria-current="page" @endif
                        class="flex items-center justify-between rounded-xl px-4 py-3 transition {{ $isNotifikasi ? 'bg-white/15 font-bold text-white ring-1 ring-white/15' : 'font-medium text-slate-200 hover:bg-white/10 hover:text-white' }}">

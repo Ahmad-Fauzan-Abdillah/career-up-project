@@ -20,8 +20,8 @@
     <x-toast />
     <div x-show="adminMenuOpen" x-cloak @click="adminMenuOpen = false" class="fixed inset-0 z-40 bg-black/55 lg:hidden" aria-hidden="true"></div>
     <div class="flex h-full min-h-0">
-        <aside id="admin-navigation" x-cloak :class="adminMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-               class="x-sidebar fixed inset-y-0 left-0 z-50 flex h-full w-64 shrink-0 flex-col overflow-hidden bg-brand-teal px-4 py-6 text-brand-cream transition-transform duration-200 lg:translate-x-0">
+        <aside id="admin-navigation" :class="adminMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+               class="x-sidebar fixed inset-y-0 left-0 z-50 flex h-full w-64 shrink-0 -translate-x-full flex-col overflow-hidden bg-brand-teal px-4 py-6 text-brand-cream transition-transform duration-200 lg:translate-x-0">
             <a href="{{ route('admin.dashboard') }}" class="mb-6 flex items-center gap-3 px-2">
                 <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F4A261] font-heading text-xl font-bold text-[#124143]">C</span>
                 <span class="font-heading text-xl font-bold">CareerUp <span class="block font-sans text-[10px] uppercase tracking-widest text-[#F4A261]">Admin</span></span>

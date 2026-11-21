@@ -9,9 +9,11 @@
     $enrollmentCount = $training->enrollments_count ?? $training->enrollments()->count();
     $isFull = $training->quota !== null && $enrollmentCount >= $training->quota;
     $thumbnail = $training->thumbnail
-        ? (\Illuminate\Support\Str::startsWith($training->thumbnail, ['http://', 'https://', 'images/'])
-            ? asset($training->thumbnail)
-            : asset('storage/'.$training->thumbnail))
+        ? (\Illuminate\Support\Str::startsWith($training->thumbnail, ['http://', 'https://'])
+            ? asset('images/landing-training.jpg')
+            : (\Illuminate\Support\Str::startsWith($training->thumbnail, 'images/')
+                ? asset($training->thumbnail)
+                : asset('storage/'.$training->thumbnail)))
         : asset('images/landing-training.jpg');
 @endphp
 
