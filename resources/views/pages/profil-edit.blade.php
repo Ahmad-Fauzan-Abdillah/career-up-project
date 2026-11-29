@@ -60,14 +60,15 @@
             </x-form-field>
 
             <x-form-field
-                name="phone"
-                label="No. telepon"
-                status="for-apply"
-                help="Nomor aktif, sebaiknya yang terhubung WhatsApp, agar perusahaan mudah menghubungimu.">
-                <input id="phone" name="phone" type="tel" value="{{ old('phone', $user->phone) }}"
-                       placeholder="812 3456 7890"
-                       aria-describedby="phone-help"
-                       class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-[#124143] focus:outline-none focus:ring-2 focus:ring-[#124143]/20">
+                    name="phone"
+                    label="No. telepon"
+                    status="for-apply"
+                    help="Nomor aktif, sebaiknya yang terhubung WhatsApp, agar perusahaan mudah menghubungimu. Masukkan tanpa angka 0 di depan.">
+                <x-phone-input
+                    name="phone"
+                    id="phone"
+                    :value="old('phone', $user->phone)"
+                    described-by="phone-help" />
             </x-form-field>
 
             <x-form-field

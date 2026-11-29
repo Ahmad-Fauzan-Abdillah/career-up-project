@@ -12,7 +12,7 @@
         <x-slot:actions><x-button as="a" :href="route('pengaturan.index')" variant="secondary">Pengaturan</x-button></x-slot:actions>
     </x-page-header>
 
-    <x-page-layout aside-label="Panduan verifikasi email">
+    <x-page-layout aside-label="Panduan verifikasi email" class="items-start">
         <section class="rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center shadow-sm sm:px-10">
             @if($user->email_verified_at)
                 <svg class="mx-auto h-14 w-14 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
@@ -135,21 +135,23 @@
         </section>
 
         <x-slot:aside>
-            <x-card variant="white" padding="p-5">
-                <h2 class="font-heading text-base font-bold text-brand-teal">Langkah verifikasi</h2>
-                <ol class="mt-3 list-decimal space-y-2 pl-4 text-xs leading-5 text-slate-600 sm:text-sm">
-                    <li>Buka kotak masuk email <strong class="text-slate-800">{{ $maskedEmail }}</strong>.</li>
-                    <li>Klik tombol verifikasi di dalam email dari CareerUp.</li>
-                    <li>Kembali ke CareerUp untuk langsung melamar lowongan atau magang.</li>
-                </ol>
-            </x-card>
+            <div class="space-y-4 lg:sticky lg:top-6">
+                <x-card variant="white" padding="p-5">
+                    <h2 class="font-heading text-base font-bold text-brand-teal">Langkah verifikasi</h2>
+                    <ol class="mt-3 list-decimal space-y-2 pl-4 text-xs leading-5 text-slate-600 sm:text-sm">
+                        <li>Buka kotak masuk email <strong class="text-slate-800">{{ $maskedEmail }}</strong>.</li>
+                        <li>Klik tombol verifikasi di dalam email dari CareerUp.</li>
+                        <li>Kembali ke CareerUp untuk langsung melamar lowongan atau magang.</li>
+                    </ol>
+                </x-card>
 
-            <div class="rounded-2xl border border-amber-200 bg-amber-50/80 p-5 text-xs leading-5 text-amber-900 sm:text-sm">
-                <p class="font-semibold">Tips folder spam</p>
-                <ul class="mt-2 list-disc space-y-1.5 pl-4">
-                    <li>Periksa folder <strong>Spam</strong>, <strong>Junk</strong>, atau tab <strong>Promosi</strong> di kotak masukmu.</li>
-                    <li>Jika alamat email salah ketik, ubah melalui <a href="#change-email" class="font-semibold underline underline-offset-2">form ganti email</a>.</li>
-                </ul>
+                <div class="rounded-2xl border border-amber-200 bg-amber-50/80 p-5 text-xs leading-5 text-amber-900 sm:text-sm">
+                    <p class="font-semibold">Tips folder spam</p>
+                    <ul class="mt-2 list-disc space-y-1.5 pl-4">
+                        <li>Periksa folder <strong>Spam</strong>, <strong>Junk</strong>, atau tab <strong>Promosi</strong> di kotak masukmu.</li>
+                        <li>Jika alamat email salah ketik, ubah melalui <a href="#change-email" class="font-semibold underline underline-offset-2">form ganti email</a>.</li>
+                    </ul>
+                </div>
             </div>
         </x-slot:aside>
     </x-page-layout>

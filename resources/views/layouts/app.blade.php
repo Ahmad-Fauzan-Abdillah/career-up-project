@@ -219,18 +219,18 @@
 
                     <!-- Right Controls: Notification Bell + Avatar (12-beranda.png) -->
                     <div class="col-start-3 row-start-1 ml-auto flex shrink-0 items-center gap-4 lg:col-auto lg:row-auto">
-                            <a href="{{ route('notifikasi.index') }}"
-                               class="relative p-2 rounded-xl text-slate-700 hover:text-[#124143] hover:bg-slate-100 transition-colors"
-                               aria-label="Notifikasi{{ $unreadCount > 0 ? ', ' . $unreadCount . ' belum dibaca' : '' }}">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                                </svg>
-                                @if($unreadCount > 0)
-                                    <span class="absolute -right-1 -top-1 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-brand-peach px-1 text-[10px] font-bold text-brand-teal-dark ring-2 ring-white">
-                                        {{ $unreadCount }}
-                                    </span>
-                                @endif
-                            </a>
+                        <a href="{{ route('notifikasi.index') }}"
+                           class="relative p-2 rounded-xl text-slate-700 hover:text-[#124143] hover:bg-slate-100 transition-colors"
+                           aria-label="Notifikasi{{ $unreadCount > 0 ? ', ' . $unreadCount . ' belum dibaca' : '' }}">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                            </svg>
+                            @if($unreadCount > 0)
+                                <span class="absolute -right-1 -top-1 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-brand-peach px-1 text-[10px] font-bold text-brand-teal-dark ring-2 ring-white">
+                                    {{ $unreadCount }}
+                                </span>
+                            @endif
+                        </a>
 
                         <!-- User Circular Avatar -->
                         <a href="{{ route('profil.index') }}" class="flex items-center group">

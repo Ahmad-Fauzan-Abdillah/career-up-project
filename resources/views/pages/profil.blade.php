@@ -5,12 +5,6 @@
 @section('content')
 <div class="mx-auto max-w-7xl space-y-4">
     <x-page-header variant="user" title="Profil Saya" description="Informasi, pengalaman, dan sertifikat yang telah kamu kumpulkan." />
-    @if(!$user->hasVerifiedEmail())
-        <div class="flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between">
-            <p>Email belum diverifikasi. Verifikasi diperlukan sebelum mengirim lamaran.</p>
-            <a href="{{ route('pengaturan.email') }}" class="font-bold underline underline-offset-2">Verifikasi email</a>
-        </div>
-    @endif
     <x-card variant="white" padding="p-4">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div class="flex min-w-0 items-center gap-4">

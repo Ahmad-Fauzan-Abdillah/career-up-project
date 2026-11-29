@@ -12,7 +12,7 @@
         <x-slot:actions><x-button as="a" :href="route('pengaturan.index')" variant="secondary">Pengaturan</x-button></x-slot:actions>
     </x-page-header>
 
-    <x-page-layout aside-label="Kriteria dan tips keamanan kata sandi">
+    <x-page-layout aside-label="Kriteria dan tips keamanan kata sandi" class="items-start">
         <form method="POST" action="{{ route('pengaturan.password.update') }}" class="cu-card grid gap-4 p-5 sm:grid-cols-2">
             @csrf
             @method('PATCH')
@@ -69,25 +69,27 @@
         </form>
 
         <x-slot:aside>
-            <section class="cu-card p-5" aria-labelledby="password-criteria-heading">
-                <h2 id="password-criteria-heading" class="font-heading text-base font-bold text-[#124143]">Kriteria kata sandi</h2>
-                <ul class="mt-3 space-y-2 text-sm">
-                    <li data-password-criterion="length" class="flex items-center gap-2 text-slate-500"><span aria-hidden="true">○</span><span>Minimal 8 karakter</span></li>
-                    <li data-password-criterion="uppercase" class="flex items-center gap-2 text-slate-500"><span aria-hidden="true">○</span><span>Memiliki huruf besar</span></li>
-                    <li data-password-criterion="lowercase" class="flex items-center gap-2 text-slate-500"><span aria-hidden="true">○</span><span>Memiliki huruf kecil</span></li>
-                    <li data-password-criterion="number" class="flex items-center gap-2 text-slate-500"><span aria-hidden="true">○</span><span>Memiliki angka</span></li>
-                    <li data-password-criterion="symbol" class="flex items-center gap-2 text-slate-500"><span aria-hidden="true">○</span><span>Memiliki simbol</span></li>
-                </ul>
-            </section>
+            <div class="space-y-4 lg:sticky lg:top-6">
+                <section class="cu-card p-5" aria-labelledby="password-criteria-heading">
+                    <h2 id="password-criteria-heading" class="font-heading text-base font-bold text-[#124143]">Kriteria kata sandi</h2>
+                    <ul class="mt-3 space-y-2 text-sm">
+                        <li data-password-criterion="length" class="flex items-center gap-2 text-slate-500"><span aria-hidden="true">○</span><span>Minimal 8 karakter</span></li>
+                        <li data-password-criterion="uppercase" class="flex items-center gap-2 text-slate-500"><span aria-hidden="true">○</span><span>Memiliki huruf besar</span></li>
+                        <li data-password-criterion="lowercase" class="flex items-center gap-2 text-slate-500"><span aria-hidden="true">○</span><span>Memiliki huruf kecil</span></li>
+                        <li data-password-criterion="number" class="flex items-center gap-2 text-slate-500"><span aria-hidden="true">○</span><span>Memiliki angka</span></li>
+                        <li data-password-criterion="symbol" class="flex items-center gap-2 text-slate-500"><span aria-hidden="true">○</span><span>Memiliki simbol</span></li>
+                    </ul>
+                </section>
 
-            <x-card variant="white" padding="p-5">
-                <h2 class="font-heading text-base font-bold text-brand-teal">Tips keamanan</h2>
-                <ul class="mt-2.5 list-disc space-y-1.5 pl-4 text-xs leading-5 text-slate-600">
-                    <li>Hindari menggunakan ulang kata sandi dari layanan lain.</li>
-                    <li>Jangan gunakan tanggal lahir, nama, atau kata umum yang mudah ditebak.</li>
-                    <li>Simpan kata sandi menggunakan pengelola kata sandi tepercaya.</li>
-                </ul>
-            </x-card>
+                <x-card variant="white" padding="p-5">
+                    <h2 class="font-heading text-base font-bold text-brand-teal">Tips keamanan</h2>
+                    <ul class="mt-2.5 list-disc space-y-1.5 pl-4 text-xs leading-5 text-slate-600">
+                        <li>Hindari menggunakan ulang kata sandi dari layanan lain.</li>
+                        <li>Jangan gunakan tanggal lahir, nama, atau kata umum yang mudah ditebak.</li>
+                        <li>Simpan kata sandi menggunakan pengelola kata sandi tepercaya.</li>
+                    </ul>
+                </x-card>
+            </div>
         </x-slot:aside>
     </x-page-layout>
 </div>

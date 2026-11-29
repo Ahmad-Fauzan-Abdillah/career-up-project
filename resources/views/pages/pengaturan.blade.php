@@ -6,7 +6,7 @@
 <div class="space-y-6">
     <x-page-header variant="user" title="Pengaturan" description="Kelola akun dan preferensimu." />
 
-    <x-page-layout aside-label="Ringkasan akun">
+    <x-page-layout aside-label="Ringkasan akun" class="items-start">
         <section class="cu-card p-5">
             <h2 class="mb-3 font-heading text-lg font-bold text-brand-teal">Keamanan</h2>
             <div class="divide-y divide-slate-200">
@@ -47,7 +47,7 @@
         </section>
 
         <x-slot:aside>
-            <x-card variant="white" padding="p-5">
+            <x-card variant="white" padding="p-5" class="lg:sticky lg:top-6">
                 <h2 class="font-heading text-base font-bold text-brand-teal">Ringkasan akun</h2>
                 <dl class="mt-3 space-y-2.5 text-sm">
                     <div>
