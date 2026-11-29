@@ -5,20 +5,15 @@
 @section('content')
 <div class="space-y-6">
     <x-page-header
-        title="Beranda"
-        :description="'Selamat datang, '.$user->name.'.'"
-        eyebrow="Beranda">
-        <x-slot:actions>
-            <x-button as="a" :href="route('profil.edit')" variant="primary">Lengkapi profil</x-button>
-        </x-slot:actions>
+        variant="user"
+        :title="'Halo, '.\Illuminate\Support\Str::of($user->name)->trim()->explode(' ')->first()"
+        description="Ringkasan aktivitas kariermu hari ini.">
+        @if($profileCompleteness < 100)
+            <x-slot:actions>
+                <x-button as="a" :href="route('profil.edit')" variant="primary">Lengkapi profil</x-button>
+            </x-slot:actions>
+        @endif
     </x-page-header>
-
-    @unless($user->hasVerifiedEmail())
-        <div class="flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between">
-            <p>Email Anda belum terverifikasi. Verifikasi diperlukan sebelum kamu dapat mengirim lamaran.</p>
-            <a href="{{ route('pengaturan.email') }}" class="shrink-0 font-bold underline underline-offset-2">Verifikasi email</a>
-        </div>
-    @endunless
 
     <section class="grid grid-cols-3 gap-2 sm:gap-4">
         <a href="{{ route('profil.edit') }}" class="x-card flex min-w-0 items-center justify-between gap-2 p-3 transition-colors hover:border-teal-300 sm:p-4">
@@ -57,7 +52,10 @@
                 @endforeach
             </div>
         @else
-            <p class="rounded-xl border border-brand-line bg-white px-4 py-3 text-sm text-slate-600">Belum ada lowongan.</p>
+            <div class="flex items-center gap-2 py-2 text-sm text-slate-500">
+                <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 9h18v12H3zM7 9V5h10v4M3 14h18m-11 0v2h4v-2" /></svg>
+                <span>Belum ada lowongan.</span>
+            </div>
         @endif
     </section>
 
@@ -83,7 +81,10 @@
                 @endforeach
             </div>
         @else
-            <p class="rounded-xl border border-brand-line bg-white px-4 py-3 text-sm text-slate-600">Belum ada program magang.</p>
+            <div class="flex items-center gap-2 py-2 text-sm text-slate-500">
+                <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 9h18v12H3zM7 9V5h10v4M3 14h18m-11 0v2h4v-2" /></svg>
+                <span>Belum ada program magang.</span>
+            </div>
         @endif
     </section>
 
@@ -109,7 +110,10 @@
                 @endforeach
             </div>
         @else
-            <p class="rounded-xl border border-brand-line bg-white px-4 py-3 text-sm text-slate-600">Belum ada pelatihan mendatang.</p>
+            <div class="flex items-center gap-2 py-2 text-sm text-slate-500">
+                <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 9h18v12H3zM7 9V5h10v4M3 14h18m-11 0v2h4v-2" /></svg>
+                <span>Belum ada pelatihan mendatang.</span>
+            </div>
         @endif
     </section>
 </div>

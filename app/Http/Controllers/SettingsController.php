@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UpdateEmailRequest;
 use App\Http\Requests\UpdateNotificationPreferenceRequest;
 use App\Http\Requests\UpdatePasswordRequest;
+use App\Support\EmailHelper;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
@@ -33,11 +36,53 @@ class SettingsController extends Controller
             ->with('status', 'Kata sandi berhasil diperbarui.');
     }
 
+    public function verificationNotice(Request $request): View|RedirectResponse
+    {
+        $user = $request->user();
+
+        if ($user->hasVerifiedEmail()) {
+            return redirect()->route('beranda');
+        }
+
+        return view('pages.pengaturan-email', [
+            'user' => $user,
+            'maskedEmail' => EmailHelper::mask($user->email),
+            'emailSuggestion' => session('email_suggestion') ?? EmailHelper::suggestEmail($user->email),
+        ]);
+    }
+
     public function emailStatus(): View
     {
+        $user = auth()->user();
+
         return view('pages.pengaturan-email', [
-            'user' => auth()->user(),
+            'user' => $user,
+            'maskedEmail' => EmailHelper::mask($user->email),
+            'emailSuggestion' => session('email_suggestion') ?? EmailHelper::suggestEmail($user->email),
         ]);
+    }
+
+    public function updateEmail(UpdateEmailRequest $request): RedirectResponse
+    {
+        $user = $request->user();
+        $newEmail = $request->validated('email');
+
+        $user->forceFill([
+            'email' => $newEmail,
+            'email_verified_at' => null,
+        ])->save();
+
+        $user->sendEmailVerificationNotification();
+
+        $redirect = redirect()->route('verification.notice')
+            ->with('status', "Link verifikasi dikirim ke {$newEmail}")
+            ->with('verification_cooldown', 60);
+
+        if ($suggestion = EmailHelper::suggestEmail($newEmail)) {
+            $redirect->with('email_suggestion', $suggestion);
+        }
+
+        return $redirect;
     }
 
     public function updateNotificationPreference(UpdateNotificationPreferenceRequest $request): JsonResponse

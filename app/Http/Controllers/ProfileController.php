@@ -3,14 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateProfileRequest;
-use App\Models\UserEducation;
-use App\Models\UserExperience;
-use App\Models\UserSkill;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use RuntimeException;
+use Throwable;
 
 class ProfileController extends Controller
 {
@@ -30,8 +31,23 @@ class ProfileController extends Controller
 
     public function edit(): View
     {
+        $user = auth()->user()->load(['skills', 'educations', 'experiences']);
+        $profileCompleteness = $user->profileCompleteness();
+        $missingProfileItems = array_values(array_filter([
+            filled($user->name) ? null : 'Nama lengkap',
+            filled($user->email) ? null : 'Email',
+            filled($user->phone) ? null : 'No. telepon',
+            filled($user->location) ? null : 'Lokasi',
+            filled($user->bio) ? null : 'Tentang saya',
+            $user->skills->isNotEmpty() ? null : 'Skill',
+            $user->educations->isNotEmpty() ? null : 'Pendidikan',
+            $user->experiences->isNotEmpty() ? null : 'Pengalaman',
+        ]));
+
         return view('pages.profil-edit', [
-            'user' => auth()->user(),
+            'user' => $user,
+            'profileCompleteness' => $profileCompleteness,
+            'missingProfileItems' => $missingProfileItems,
         ]);
     }
 
@@ -76,6 +92,77 @@ class ProfileController extends Controller
 
         return redirect()->route('profil.index')
             ->with('status', 'Perubahan profil berhasil disimpan.');
+    }
+
+    public function reverseLocation(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'lat' => ['required', 'numeric', 'between:-90,90'],
+            'lon' => ['required', 'numeric', 'between:-180,180'],
+        ]);
+
+        $userAgent = config('services.nominatim.user_agent');
+        if (! is_string($userAgent) || trim($userAgent) === '') {
+            $userAgent = 'CareerUp/1.0 (+https://careerup.local)';
+        }
+
+        try {
+            $response = Http::withHeaders([
+                'User-Agent' => $userAgent,
+                'Accept' => 'application/json',
+            ])
+                ->timeout(8)
+                ->get('https://nominatim.openstreetmap.org/reverse', [
+                    'format' => 'jsonv2',
+                    'lat' => $validated['lat'],
+                    'lon' => $validated['lon'],
+                    'accept-language' => 'id',
+                ]);
+
+            if (! $response->successful()) {
+                return response()->json([
+                    'message' => 'Layanan lokasi sedang tidak tersedia. Ketik lokasimu secara manual.',
+                ], 503);
+            }
+
+            $data = $response->json();
+            $address = is_array($data['address'] ?? null) ? $data['address'] : [];
+
+            $city = $address['city']
+                ?? $address['town']
+                ?? $address['municipality']
+                ?? $address['county']
+                ?? $address['regency']
+                ?? $address['village']
+                ?? $address['suburb']
+                ?? null;
+
+            $province = $address['state']
+                ?? $address['province']
+                ?? $address['region']
+                ?? null;
+
+            $parts = array_values(array_filter([$city, $province], fn ($part) => is_string($part) && trim($part) !== ''));
+            $location = implode(', ', $parts);
+
+            if ($location === '' && is_string($data['display_name'] ?? null)) {
+                $location = trim($data['display_name']);
+            }
+
+            if ($location === '') {
+                return response()->json([
+                    'message' => 'Layanan lokasi sedang tidak tersedia. Ketik lokasimu secara manual.',
+                ], 503);
+            }
+
+            return response()->json([
+                'location' => $location,
+            ]);
+        } catch (Throwable) {
+            return response()->json([
+                'message' => 'Layanan lokasi sedang tidak tersedia. Ketik lokasimu secara manual.',
+            ], 503);
+        }
     }
 
     private function replaceRecords($relation, array $records, array $fields): void

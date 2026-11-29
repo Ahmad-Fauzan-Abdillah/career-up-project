@@ -24,11 +24,13 @@ class TrainingAccessController extends Controller
                 return;
             }
 
+            $endAt = $lockedTraining->endAt();
+            abort_if($endAt && now()->gt($endAt), 403, 'Pelatihan ini sudah selesai.');
             abort_if($lockedTraining->isFull(), 409, 'Kuota pelatihan sudah penuh.');
             $user->trainingEnrollments()->create(['training_id' => $lockedTraining->id]);
         });
 
-        return redirect()->route('pelatihan.show', $training)->with('status', 'Anda berhasil mendaftar pelatihan.');
+        return redirect()->route('pelatihan.show', $training)->with('status', 'Kamu berhasil mendaftar pelatihan.');
     }
 
     public function zoom(Training $training): RedirectResponse

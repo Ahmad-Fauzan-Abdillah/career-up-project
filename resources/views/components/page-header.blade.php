@@ -1,5 +1,22 @@
-@props(['title', 'description' => null, 'eyebrow' => null, 'level' => 1])
+@props(['title', 'description' => null, 'eyebrow' => null, 'level' => 1, 'variant' => 'default'])
 
+@if($variant === 'user')
+    <header class="x-page-header flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div class="min-w-0">
+            @if((int) $level === 1)
+                <h1 class="font-heading text-2xl font-bold tracking-tight text-brand-teal sm:text-[1.75rem]">{{ $title }}</h1>
+            @else
+                <h2 class="font-heading text-xl font-bold tracking-tight text-brand-teal">{{ $title }}</h2>
+            @endif
+            @if($description)
+                <p class="mt-1 max-w-3xl text-sm leading-6 text-slate-600">{{ $description }}</p>
+            @endif
+        </div>
+        @if(isset($actions))
+            <div class="flex shrink-0 flex-wrap gap-2">{{ $actions }}</div>
+        @endif
+    </header>
+@else
 <header class="x-page-header flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <div class="min-w-0">
         @if($eyebrow)
@@ -20,3 +37,4 @@
         <div class="flex shrink-0 flex-wrap gap-2">{{ $actions }}</div>
     @endif
 </header>
+@endif

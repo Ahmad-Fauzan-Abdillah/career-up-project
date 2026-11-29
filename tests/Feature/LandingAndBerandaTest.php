@@ -57,7 +57,7 @@ class LandingAndBerandaTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->get('/beranda')
             ->assertOk()
-            ->assertSee('Selamat datang,')
+            ->assertSee('Halo,')
             ->assertSee('Lowongan terbaru')
             ->assertSee('Program magang')
             ->assertSee('Pelatihan mendatang')

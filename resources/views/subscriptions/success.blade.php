@@ -22,13 +22,13 @@
     } }}</h1>
     <p class="mt-2 text-sm text-slate-600">
         @if($subscription->status === 'aktif')
-            Pembayaran Anda sudah dikonfirmasi. Paket Premium aktif sampai {{ $subscription->valid_until?->locale('id')->translatedFormat('d F Y') }}.
+            Pembayaranmu sudah dikonfirmasi. Paket Premium aktif sampai {{ $subscription->valid_until?->locale('id')->translatedFormat('d F Y') }}.
         @elseif($subscription->status === 'ditolak')
-            Pembayaran Anda ditolak. Alasan: {{ $subscription->rejection_reason }}
+            Pembayaranmu ditolak. Alasan: {{ $subscription->rejection_reason }}
         @elseif($subscription->status === 'kedaluwarsa')
-            Masa aktif langganan Anda telah berakhir. Pilih paket kembali untuk mengakses pelatihan premium.
+            Masa aktif langgananmu telah berakhir. Pilih paket kembali untuk mengakses pelatihan premium.
         @else
-            Bukti pembayaran Anda sudah diterima dan sedang menunggu verifikasi admin. Akses Premium aktif setelah pembayaran dikonfirmasi.
+            Bukti pembayaranmu sudah diterima dan sedang menunggu verifikasi admin. Akses Premium aktif setelah pembayaran dikonfirmasi.
         @endif
     </p>
 

@@ -1,8 +1,5 @@
 <?php
 
-use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Auth\PasswordResetController;
-use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Admin\ApplicationController as AdminApplicationController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\JobListingController as AdminJobListingController;
@@ -11,13 +8,17 @@ use App\Http\Controllers\Admin\TrainingController as AdminTrainingController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\ApplicationHistoryController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\JobListingController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SeoController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\TrainingAccessController;
 use App\Http\Controllers\TrainingCertificateController;
@@ -59,7 +60,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('/langganan/berhasil/{subscription}', [SubscriptionController::class, 'success'])
         ->name('subscriptions.success');
-    Route::get('/email/verify', fn () => redirect()->route('pengaturan.email'))->name('verification.notice');
+    Route::get('/email/verify', [SettingsController::class, 'verificationNotice'])->name('verification.notice');
+    Route::patch('/pengaturan/email', [SettingsController::class, 'updateEmail'])->name('pengaturan.email.update');
     Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
         $request->fulfill();
 
@@ -67,17 +69,20 @@ Route::middleware('auth')->group(function () {
     })->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
     Route::post('/email/verification-notification', function (Request $request) {
         if ($request->user()->hasVerifiedEmail()) {
-            return back()->with('status', 'Email Anda sudah terverifikasi.');
+            return redirect()->route('beranda')->with('status', 'Emailmu sudah terverifikasi.');
         }
 
         $request->user()->sendEmailVerificationNotification();
 
-        return back()->with('status', 'Link verifikasi berhasil dikirim ke email Anda.');
+        return back()
+            ->with('status', 'Link verifikasi berhasil dikirim ke emailmu.')
+            ->with('verification_cooldown', 60);
     })->middleware('throttle:verification-resend')->name('verification.send');
 
     // Pengguna Routes
     Route::middleware('role:pengguna')->group(function () {
         Route::get('/beranda', [BerandaController::class, 'index'])->name('beranda');
+        Route::get('/cari', [SearchController::class, 'index'])->name('cari.index');
 
         Route::get('/jobs/{job}/apply', [ApplicationController::class, 'create'])->middleware('verified')->name('jobs.apply');
         Route::post('/jobs/{job}/apply', [ApplicationController::class, 'store'])->middleware(['verified', 'throttle:uploads'])->name('jobs.apply.store');
@@ -113,6 +118,7 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/profil', [ProfileController::class, 'show'])->name('profil.index');
         Route::get('/profil/edit', [ProfileController::class, 'edit'])->name('profil.edit');
+        Route::get('/profil/lokasi/reverse', [ProfileController::class, 'reverseLocation'])->name('profil.lokasi.reverse');
         Route::patch('/profil', [ProfileController::class, 'update'])->middleware('throttle:uploads')->name('profil.update');
         Route::get('/sertifikat/{enrollment}', [TrainingCertificateController::class, 'show'])->name('certificates.show');
     });

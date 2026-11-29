@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'nominatim' => [
+        'user_agent' => env('NOMINATIM_USER_AGENT') ?: 'CareerUp/1.0 (+https://careerup.local)',
+    ],
+
 ];

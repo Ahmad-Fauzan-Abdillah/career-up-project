@@ -37,7 +37,7 @@ class LoginController extends Controller
             RateLimiter::hit($this->throttleKey($request));
 
             throw ValidationException::withMessages([
-                'email' => 'Email atau kata sandi yang Anda masukkan salah.',
+                'email' => 'Email atau kata sandi yang kamu masukkan salah.',
             ]);
         }
 

@@ -19,7 +19,7 @@
 
 <a href="{{ $url }}" class="group flex h-full flex-col overflow-hidden rounded-panel border border-brand-line bg-white shadow-card transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-float focus-visible:outline-brand-teal">
     <div class="relative aspect-[16/9] overflow-hidden bg-brand-teal-soft">
-        <img src="{{ $thumbnail }}" alt="{{ $training->title }}" class="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]">
+        <img src="{{ $thumbnail }}" alt="{{ $training->title }}" class="h-full w-full object-contain">
         <span class="absolute left-3 top-3">
             <x-badge :variant="$training->category === 'Premium' ? 'premium' : 'gratis'" size="sm">{{ $training->category }}</x-badge>
         </span>

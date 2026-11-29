@@ -206,7 +206,7 @@ class ApplicationFlowTest extends TestCase
         $user = User::factory()->unverified()->create(['role' => 'pengguna']);
         $job = $this->createJob();
 
-        $this->actingAs($user)->get(route('beranda'))->assertOk()->assertSee('Email Anda belum terverifikasi');
+        $this->actingAs($user)->get(route('beranda'))->assertOk()->assertSee('Emailmu belum terverifikasi');
         $this->get(route('jobs.apply', $job))->assertRedirect(route('verification.notice'));
     }
 

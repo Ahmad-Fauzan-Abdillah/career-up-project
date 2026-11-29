@@ -28,6 +28,135 @@ Alpine.data('trainingCountdown', (startAt) => ({
     },
 }));
 
+const POPULAR_EMAIL_DOMAINS = [
+    'gmail.com',
+    'yahoo.com',
+    'yahoo.co.id',
+    'hotmail.com',
+    'outlook.com',
+    'icloud.com',
+    'live.com',
+    'ymail.com',
+    'proton.me',
+    'protonmail.com',
+];
+
+function damerauLevenshtein(source, target) {
+    const sLen = source.length;
+    const tLen = target.length;
+    if (sLen === 0) return tLen;
+    if (tLen === 0) return sLen;
+
+    const matrix = Array.from({ length: sLen + 1 }, () => Array(tLen + 1).fill(0));
+    for (let i = 0; i <= sLen; i++) matrix[i][0] = i;
+    for (let j = 0; j <= tLen; j++) matrix[0][j] = j;
+
+    for (let i = 1; i <= sLen; i++) {
+        for (let j = 1; j <= tLen; j++) {
+            const cost = source[i - 1] === target[j - 1] ? 0 : 1;
+            matrix[i][j] = Math.min(
+                matrix[i - 1][j] + 1,
+                matrix[i][j - 1] + 1,
+                matrix[i - 1][j - 1] + cost,
+            );
+
+            if (i > 1 && j > 1 && source[i - 1] === target[j - 2] && source[i - 2] === target[j - 1]) {
+                matrix[i][j] = Math.min(matrix[i][j], matrix[i - 2][j - 2] + cost);
+            }
+        }
+    }
+
+    return matrix[sLen][tLen];
+}
+
+function suggestEmailDomain(email) {
+    if (typeof email !== 'string') return '';
+    const normalized = email.trim().toLowerCase();
+    const parts = normalized.split('@');
+    if (parts.length !== 2 || !parts[0] || !parts[1]) return '';
+
+    const [local, domain] = parts;
+    if (POPULAR_EMAIL_DOMAINS.includes(domain)) return '';
+
+    for (const popularDomain of POPULAR_EMAIL_DOMAINS) {
+        if (damerauLevenshtein(domain, popularDomain) <= 1) {
+            return `${local}@${popularDomain}`;
+        }
+    }
+
+    return '';
+}
+
+Alpine.data('emailDomainHint', (initialEmail = '', serverSuggestion = '') => ({
+    email: initialEmail,
+    suggestion: serverSuggestion || '',
+    confirming: false,
+    init() {
+        if (this.email && !this.suggestion) {
+            this.checkDomain();
+        }
+    },
+    checkDomain() {
+        this.suggestion = suggestEmailDomain(this.email);
+        this.confirming = false;
+    },
+    applySuggestion() {
+        if (!this.suggestion) return;
+        this.email = this.suggestion;
+        this.suggestion = '';
+    },
+    requestConfirm(form) {
+        if (form && typeof form.reportValidity === 'function' && !form.reportValidity()) {
+            return;
+        }
+        this.confirming = true;
+    },
+}));
+
+Alpine.data('resendCooldown', (initialSeconds = 0, userId = 'guest') => ({
+    seconds: 0,
+    timer: null,
+    storageKey: `cu_verify_cooldown_${userId}`,
+    init() {
+        const now = Math.floor(Date.now() / 1000);
+        if (initialSeconds > 0) {
+            const until = now + initialSeconds;
+            try {
+                window.localStorage.setItem(this.storageKey, String(until));
+            } catch {}
+            this.seconds = initialSeconds;
+        } else {
+            try {
+                const storedUntil = Number.parseInt(window.localStorage.getItem(this.storageKey) || '0', 10);
+                if (storedUntil > now) {
+                    this.seconds = storedUntil - now;
+                }
+            } catch {}
+        }
+
+        if (this.seconds > 0) {
+            this.startTimer();
+        }
+    },
+    startTimer() {
+        if (this.timer) window.clearInterval(this.timer);
+        this.timer = window.setInterval(() => {
+            if (this.seconds > 0) {
+                this.seconds--;
+            } else {
+                window.clearInterval(this.timer);
+                this.timer = null;
+                try {
+                    window.localStorage.removeItem(this.storageKey);
+                } catch {}
+            }
+        }, 1000);
+    },
+    destroy() {
+        if (this.timer) window.clearInterval(this.timer);
+    },
+}));
+
 Alpine.start();
 
 const applicantChart = document.getElementById('applicant-chart');

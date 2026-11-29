@@ -3,7 +3,7 @@
 @section('title', 'Lamar '.$job->title)
 
 @section('content')
-<div class="mx-auto max-w-3xl">
+<div class="space-y-6">
     <x-breadcrumb :items="[
         ['label' => $job->type === 'magang' ? 'Magang' : 'Lowongan', 'url' => $job->type === 'magang' ? route('magang.index') : route('lowongan.index')],
         ['label' => $job->title, 'url' => $job->type === 'magang' ? route('magang.show', $job) : route('lowongan.show', $job)],
@@ -11,41 +11,75 @@
     ]" />
 
     <x-page-header
+        variant="user"
         title="Kirim lamaran"
-        :description="'Lengkapi informasi di bawah ini untuk melamar '.($job->type === 'magang' ? 'magang' : 'pekerjaan').'.'"
-        eyebrow="Form lamaran" />
+        :description="'Lengkapi informasi di bawah ini untuk melamar '.($job->type === 'magang' ? 'magang' : 'pekerjaan').'.'" />
 
-    <ol aria-label="Langkah lamaran" class="mb-6 grid grid-cols-3 gap-2">
-        <li aria-current="step" class="rounded-xl border border-brand-teal bg-brand-teal p-3 text-center text-xs font-bold text-white sm:text-sm">1. Data diri</li>
-        <li class="rounded-xl border border-teal-200 bg-brand-teal-soft p-3 text-center text-xs font-semibold text-brand-teal sm:text-sm">2. CV</li>
-        <li class="rounded-xl border border-slate-200 bg-white p-3 text-center text-xs font-semibold text-slate-600 sm:text-sm">3. Kirim</li>
-    </ol>
+    <x-page-layout aside-label="Ringkasan lowongan">
+        <div>
+            <ol aria-label="Langkah lamaran" class="mb-6 grid grid-cols-3 gap-2">
+                <li aria-current="step" class="rounded-xl border border-brand-teal bg-brand-teal p-3 text-center text-xs font-bold text-white sm:text-sm">1. Data diri</li>
+                <li class="rounded-xl border border-teal-200 bg-brand-teal-soft p-3 text-center text-xs font-semibold text-brand-teal sm:text-sm">2. CV</li>
+                <li class="rounded-xl border border-slate-200 bg-white p-3 text-center text-xs font-semibold text-slate-600 sm:text-sm">3. Kirim</li>
+            </ol>
 
-    <form method="POST" action="{{ route('jobs.apply.store', $job) }}" enctype="multipart/form-data" class="cu-card space-y-5 p-5 sm:p-8">
-        @csrf
-        <x-input name="full_name" label="Nama lengkap" :value="auth()->user()->name" autocomplete="name" required />
-        <div class="grid gap-5 sm:grid-cols-2">
-            <x-input name="phone" label="Nomor telepon" type="tel" :value="auth()->user()->phone" autocomplete="tel" required />
-            <x-input name="email" label="Email" type="email" :value="auth()->user()->email" autocomplete="email" required />
+            <form method="POST" action="{{ route('jobs.apply.store', $job) }}" enctype="multipart/form-data" class="cu-card space-y-5 p-5 sm:p-6">
+                @csrf
+                <p class="text-xs text-slate-500"><span class="text-rose-600">*</span> wajib diisi</p>
+
+                <x-form-field name="full_name" label="Nama lengkap" required help="Tulis sesuai KTP atau ijazah agar mudah diverifikasi perusahaan.">
+                    <input id="full_name" name="full_name" type="text" value="{{ old('full_name', auth()->user()->name) }}" required autocomplete="name"
+                           aria-describedby="full_name-help"
+                           class="cu-field">
+                </x-form-field>
+
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <x-form-field name="phone" label="Nomor telepon" required help="Nomor aktif (diutamakan WhatsApp) untuk dihubungi rekruter.">
+                        <input id="phone" name="phone" type="tel" value="{{ old('phone', auth()->user()->phone) }}" required autocomplete="tel"
+                               placeholder="812 3456 7890"
+                               aria-describedby="phone-help"
+                               class="cu-field">
+                    </x-form-field>
+
+                    <x-form-field name="email" label="Email" required help="Kabar status lamaran akan dikirim ke alamat email ini.">
+                        <input id="email" name="email" type="email" value="{{ old('email', auth()->user()->email) }}" required autocomplete="email"
+                               aria-describedby="email-help"
+                               class="cu-field">
+                    </x-form-field>
+                </div>
+
+                <x-form-field name="domicile" label="Lokasi domisili" required help="Kota tempat tinggalmu saat ini, mis. Surabaya, Jawa Timur.">
+                    <input id="domicile" name="domicile" type="text" value="{{ old('domicile', auth()->user()->location) }}" required autocomplete="address-level2"
+                           placeholder="Kota, Provinsi"
+                           aria-describedby="domicile-help"
+                           class="cu-field">
+                </x-form-field>
+
+                <x-form-field name="cv" label="CV (PDF, maksimal 2 MB)" required help="Dokumen disimpan dengan aman dan hanya dapat diakses oleh kamu dan admin.">
+                    <x-file-picker
+                        name="cv"
+                        button-text="Pilih file CV"
+                        accept=".pdf,application/pdf"
+                        required
+                        aria-describedby="cv-help"
+                        id="cv" />
+                </x-form-field>
+
+                @error('job_listing_id') <p class="text-sm text-rose-800" role="alert">{{ $message }}</p> @enderror
+                <x-button type="submit" variant="primary" size="lg" class="w-full">Kirim lamaran</x-button>
+            </form>
         </div>
-        <x-input name="domicile" label="Lokasi domisili" :value="auth()->user()->location" autocomplete="address-level2" required />
 
-        <div x-data="{ fileName: '' }">
-            <label for="cv" class="cu-label">CV (PDF, maksimal 2 MB)</label>
-            <label for="cv" class="flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 text-center transition hover:border-brand-teal hover:bg-brand-teal-soft">
-                <svg class="mb-3 h-8 w-8 text-brand-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 16V4m0 0L7 9m5-5l5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" />
-                </svg>
-                <span class="text-sm font-semibold text-slate-800" x-text="fileName || 'Pilih file CV'">Pilih file CV</span>
-                <span class="mt-1 text-xs text-slate-600">Format PDF, ukuran maksimal 2 MB</span>
-                <input id="cv" name="cv" type="file" accept=".pdf,application/pdf" required class="sr-only" aria-describedby="cv-help" @change="fileName = $event.target.files?.[0]?.name || ''">
-            </label>
-            <p id="cv-help" class="mt-2 text-xs text-slate-600">Dokumen disimpan dengan aman dan hanya dapat diakses oleh Anda dan admin.</p>
-            @error('cv') <p class="mt-1.5 text-sm text-rose-800" role="alert">{{ $message }}</p> @enderror
-        </div>
-
-        @error('job_listing_id') <p class="text-sm text-rose-800" role="alert">{{ $message }}</p> @enderror
-        <x-button type="submit" variant="primary" size="lg" class="w-full">Kirim lamaran</x-button>
-    </form>
+        <x-slot:aside>
+            <x-card variant="white" padding="p-5">
+                <h2 class="font-heading text-base font-bold text-brand-teal">Posisi yang dilamar</h2>
+                <p class="mt-2 font-semibold text-slate-800">{{ $job->title }}</p>
+                <p class="mt-0.5 text-sm text-slate-600">{{ $job->company_name }}</p>
+                @if($job->location)
+                    <p class="mt-2 text-xs text-slate-500">Lokasi: {{ $job->location }}</p>
+                @endif
+            </x-card>
+        </x-slot:aside>
+    </x-page-layout>
 </div>
 @endsection

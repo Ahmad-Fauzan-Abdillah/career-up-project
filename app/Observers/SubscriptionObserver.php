@@ -20,16 +20,16 @@ class SubscriptionObserver
 
         if ($subscription->status === 'aktif') {
             $title = 'Langganan dikonfirmasi';
-            $message = 'Pembayaran langganan Anda telah dikonfirmasi. Paket aktif sampai '
+            $message = 'Pembayaran langgananmu telah dikonfirmasi. Paket aktif sampai '
                 .$subscription->valid_until?->locale('id')->translatedFormat('d F Y').'.';
             $type = 'success';
         } elseif ($subscription->status === 'ditolak') {
             $title = 'Pembayaran langganan ditolak';
-            $message = 'Pembayaran langganan Anda ditolak. Alasan: '.$subscription->rejection_reason;
+            $message = 'Pembayaran langgananmu ditolak. Alasan: '.$subscription->rejection_reason;
             $type = 'warning';
         } elseif ($subscription->status === 'kedaluwarsa') {
             $title = 'Langganan berakhir';
-            $message = 'Masa aktif langganan premium Anda telah berakhir.';
+            $message = 'Masa aktif langganan premiummu telah berakhir.';
             $type = 'info';
         } else {
             return;

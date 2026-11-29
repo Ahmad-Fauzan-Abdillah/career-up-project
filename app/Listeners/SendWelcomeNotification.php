@@ -19,7 +19,7 @@ class SendWelcomeNotification
         UserNotification::create([
             'user_id' => $user->id,
             'title' => 'Selamat datang di CareerUp',
-            'message' => 'Akun Anda berhasil dibuat. Lengkapi profil untuk memulai perjalanan karier.',
+            'message' => 'Akunmu berhasil dibuat. Lengkapi profil untuk memulai perjalanan karier.',
             'url' => route('beranda'),
             'type' => 'success',
         ]);

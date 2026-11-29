@@ -16,6 +16,22 @@
 
     @include('components.font-preload')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @php
+        $searchHidden = request()->routeIs('riwayat.*', 'notifikasi.*', 'pengaturan.*', 'profil.*');
+        $searchRoute = route('cari.index');
+        $searchPlaceholder = 'Cari lowongan, magang, atau pelatihan';
+
+        if (request()->routeIs('lowongan.*') || (isset($job) && $job->type === 'lowongan')) {
+            $searchRoute = route('lowongan.index');
+            $searchPlaceholder = 'Cari lowongan';
+        } elseif (request()->routeIs('magang.*') || (isset($job) && $job->type === 'magang')) {
+            $searchRoute = route('magang.index');
+            $searchPlaceholder = 'Cari magang';
+        } elseif (request()->routeIs('pelatihan.*') || isset($training)) {
+            $searchRoute = route('pelatihan.index');
+            $searchPlaceholder = 'Cari pelatihan';
+        }
+    @endphp
 </head>
 <body class="h-dvh overflow-hidden bg-[#F5F3EE] font-sans text-slate-800 antialiased selection:bg-[#F4A261] selection:text-[#124143]"
       x-data="{ sidebarOpen: false }"
@@ -164,7 +180,7 @@
         <div class="ml-0 flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto lg:ml-64">
             <!-- Search and account controls -->
             <header class="x-topbar sticky top-0 z-30 border-b border-slate-200/80 bg-white">
-                <div class="x-container flex h-16 items-center justify-between gap-4">
+                <div class="{{ $searchHidden ? 'x-container flex h-16 items-center justify-between gap-4' : 'x-container grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-2 py-2 lg:flex lg:h-16 lg:gap-4 lg:py-0' }}">
                     <!-- Mobile Hamburger -->
                     <div class="flex items-center gap-3 lg:hidden">
                         <button
@@ -184,35 +200,25 @@
                         </a>
                     </div>
 
-                    <!-- Search across public listings -->
-                    <div class="hidden lg:flex flex-1 items-center">
-                        @php
-                            $searchRoute = request()->routeIs('pelatihan.*') || isset($training)
-                                ? route('pelatihan.index')
-                                : ((request()->routeIs('magang.*') || (isset($job) && $job->type === 'magang'))
-                                    ? route('magang.index')
-                                    : route('lowongan.index'));
-                        @endphp
-                        <form action="{{ $searchRoute }}" method="GET" role="search" class="w-full max-w-lg">
-                                <div class="relative">
-                                    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                        </svg>
-                                    </div>
-                                    <input
-                                        type="text"
-                                        name="q"
-                                        value="{{ request('q') }}"
-                                        aria-label="Cari peluang"
-                                        placeholder="Cari peluang atau perusahaan"
-                                        class="cu-field py-2 pl-10">
+                    @unless($searchHidden)
+                        <form action="{{ $searchRoute }}" method="GET" role="search"
+                              class="col-span-3 row-start-2 w-full pb-1 lg:col-span-1 lg:row-start-auto lg:ml-4 lg:flex-1 lg:pb-0">
+                            <label for="topbar-search" class="sr-only">{{ $searchPlaceholder }}</label>
+                            <div class="relative">
+                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                    </svg>
                                 </div>
+                                <input id="topbar-search" type="search" name="q" value="{{ request('q') }}" maxlength="100"
+                                       aria-label="{{ $searchPlaceholder }}" placeholder="{{ $searchPlaceholder }}"
+                                       class="cu-field py-2 pl-10">
+                            </div>
                         </form>
-                    </div>
+                    @endunless
 
                     <!-- Right Controls: Notification Bell + Avatar (12-beranda.png) -->
-                    <div class="flex items-center gap-4 shrink-0">
+                    <div class="col-start-3 row-start-1 ml-auto flex shrink-0 items-center gap-4 lg:col-auto lg:row-auto">
                             <a href="{{ route('notifikasi.index') }}"
                                class="relative p-2 rounded-xl text-slate-700 hover:text-[#124143] hover:bg-slate-100 transition-colors"
                                aria-label="Notifikasi{{ $unreadCount > 0 ? ', ' . $unreadCount . ' belum dibaca' : '' }}">
@@ -238,20 +244,21 @@
                         </a>
                     </div>
                 </div>
-                <div class="px-4 pb-3 lg:hidden">
-                    @php
-                        $searchRoute = request()->routeIs('pelatihan.*') || isset($training)
-                            ? route('pelatihan.index')
-                            : ((request()->routeIs('magang.*') || (isset($job) && $job->type === 'magang'))
-                                ? route('magang.index')
-                                : route('lowongan.index'));
-                    @endphp
-                    <form action="{{ $searchRoute }}" method="GET" role="search">
-                        <input type="search" name="q" value="{{ request('q') }}" aria-label="Cari peluang"
-                               placeholder="Cari peluang atau perusahaan" class="cu-field">
-                    </form>
-                </div>
             </header>
+
+            @php
+                $showVerifyBanner = auth()->check()
+                    && ! auth()->user()->hasVerifiedEmail()
+                    && ! request()->routeIs('verification.notice', 'verification.send', 'pengaturan.email', 'pengaturan.email.update');
+            @endphp
+            @if($showVerifyBanner)
+                <div class="border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900">
+                    <div class="x-container flex flex-wrap items-center justify-between gap-2">
+                        <span>Emailmu belum terverifikasi. Verifikasi diperlukan sebelum kamu dapat mengirim lamaran.</span>
+                        <a href="{{ route('pengaturan.email') }}" class="shrink-0 font-bold underline underline-offset-2 hover:text-amber-700">Verifikasi email</a>
+                    </div>
+                </div>
+            @endif
 
             <!-- Main Content Area berlatar Cream (F5F3EE) -->
             <main class="min-h-0 flex-1 @yield('main-class', 'bg-[#F5F3EE] py-6')">

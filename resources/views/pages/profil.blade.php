@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="mx-auto max-w-7xl space-y-4">
-    <x-page-header title="Profil" description="Informasi, pengalaman, dan sertifikat yang telah kamu kumpulkan." eyebrow="Profil karier" />
+    <x-page-header variant="user" title="Profil Saya" description="Informasi, pengalaman, dan sertifikat yang telah kamu kumpulkan." />
     @if(!$user->hasVerifiedEmail())
         <div class="flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between">
             <p>Email belum diverifikasi. Verifikasi diperlukan sebelum mengirim lamaran.</p>
@@ -54,7 +54,7 @@
         <div class="space-y-4">
             <x-card variant="white" padding="p-4">
                 <h2 class="mb-2 font-heading text-lg font-bold text-[#124143]">Tentang Saya</h2>
-                <p class="whitespace-pre-line text-sm leading-relaxed text-slate-700">{{ $user->bio ?: 'Belum ada informasi tentang diri Anda.' }}</p>
+                <p class="whitespace-pre-line text-sm leading-relaxed text-slate-700">{{ $user->bio ?: 'Belum ada informasi tentang dirimu.' }}</p>
             </x-card>
 
             <x-card variant="white" padding="p-4">

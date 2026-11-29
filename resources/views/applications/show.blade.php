@@ -4,7 +4,11 @@
 
 @section('content')
 <div class="mx-auto max-w-4xl space-y-6">
-    <x-page-header title="Status lamaran" :description="$application->jobListing->title.' · '.$application->jobListing->company_name" eyebrow="Riwayat pendaftaran">
+    <x-breadcrumb :items="[
+        ['label' => 'Riwayat Pendaftaran', 'url' => route('riwayat.index')],
+        ['label' => 'Status lamaran'],
+    ]" />
+    <x-page-header variant="user" title="Status lamaran" :description="$application->jobListing->title.' · '.$application->jobListing->company_name">
         <x-slot:actions>
             <x-button as="a" :href="route('riwayat.index')" variant="secondary">Semua lamaran</x-button>
         </x-slot:actions>

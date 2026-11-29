@@ -4,19 +4,28 @@ namespace App\Http\Controllers;
 
 use App\Models\UserNotification;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class NotificationController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $notifications = auth()->user()
-            ->userNotifications()
-            ->latest()
-            ->paginate(10);
+        $user = $request->user();
+        $tab = $request->query('tab') === 'unread' ? 'unread' : 'all';
 
-        return view('pages.notifikasi', compact('notifications'));
+        $baseQuery = $user->userNotifications();
+        $totalCount = (clone $baseQuery)->count();
+        $unreadCount = (clone $baseQuery)->where('is_read', false)->count();
+
+        $notifications = (clone $baseQuery)
+            ->when($tab === 'unread', fn ($query) => $query->where('is_read', false))
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('pages.notifikasi', compact('notifications', 'tab', 'totalCount', 'unreadCount'));
     }
 
     public function markAllRead(): RedirectResponse

@@ -41,7 +41,7 @@ class StoreApplicationRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'job_listing_id.unique' => 'Anda sudah pernah melamar posisi ini.',
+            'job_listing_id.unique' => 'Kamu sudah pernah melamar posisi ini.',
             'full_name.required' => 'Nama lengkap wajib diisi.',
             'phone.required' => 'Nomor handphone wajib diisi.',
             'email.required' => 'Email wajib diisi.',

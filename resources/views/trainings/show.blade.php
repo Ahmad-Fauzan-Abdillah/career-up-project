@@ -23,11 +23,19 @@
         ['label' => 'Pelatihan', 'url' => route('pelatihan.index')],
         ['label' => $training->title],
     ]" />
-
+    <x-page-header
+        variant="user"
+        :title="$training->title"
+        :description="$training->formatted_schedule_date.($training->formatted_schedule_time ? ' · '.$training->formatted_schedule_time : '')" />
+    @if($isFinished)
+        <div role="status" class="mb-6 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+            Pelatihan ini sudah selesai.
+        </div>
+    @endif
     <div class="grid items-start gap-6 lg:grid-cols-12">
         <article class="cu-card min-w-0 overflow-hidden lg:col-span-8">
             @if($thumbnail)
-                <img src="{{ $thumbnail }}" alt="{{ $training->title }}" class="aspect-[16/9] max-h-[28rem] w-full object-cover">
+                <img src="{{ $thumbnail }}" alt="{{ $training->title }}" class="aspect-[16/9] max-h-[28rem] w-full bg-brand-teal-soft object-contain">
             @endif
             <div class="space-y-8 p-5 sm:p-8">
                 <header>
@@ -44,8 +52,6 @@
                             <x-badge variant="danger">Kuota penuh</x-badge>
                         @endif
                     </div>
-                    <h1 class="font-heading text-3xl font-bold leading-tight text-brand-teal sm:text-4xl">{{ $training->title }}</h1>
-                    <p class="mt-3 text-sm text-slate-600">{{ $training->formatted_schedule_date }} @if($training->formatted_schedule_time) · {{ $training->formatted_schedule_time }} @endif</p>
                 </header>
 
                 <section>
@@ -114,7 +120,8 @@
 
                 <div class="mt-6 border-t border-slate-100 pt-5">
                     @if($isFinished)
-                        <p class="rounded-xl bg-slate-100 p-4 text-center text-sm font-semibold text-slate-700">Pelatihan sudah selesai.</p>
+                        <x-button type="button" variant="secondary" class="w-full" disabled>Pelatihan selesai</x-button>
+                        <a href="{{ route('pelatihan.index') }}" class="mt-3 inline-flex w-full justify-center text-sm font-semibold text-brand-teal underline">Lihat peluang lain</a>
                     @elseif($isEnrolled && $canJoin)
                         <x-button as="a" :href="route('pelatihan.zoom', $training)" variant="primary" size="lg" class="w-full">Join Zoom</x-button>
                     @elseif($isEnrolled && $startAt)

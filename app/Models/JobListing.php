@@ -90,6 +90,12 @@ class JobListing extends Model
         return $query->where('status', 'terbit');
     }
 
+    public function scopeTerbuka(Builder $query): Builder
+    {
+        return $query->where('status', 'terbit')
+            ->where(fn (Builder $query) => $query->whereNull('deadline')->orWhereDate('deadline', '>=', today()));
+    }
+
     public function scopeSearch(Builder $query, ?string $keyword): Builder
     {
         if (blank($keyword)) {

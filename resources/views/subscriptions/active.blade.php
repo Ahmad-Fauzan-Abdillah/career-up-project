@@ -11,7 +11,7 @@
     </span>
     <h1 class="mt-5 font-heading text-2xl font-bold text-brand-teal">Langganan premium aktif</h1>
     <p class="mt-3 text-sm leading-relaxed text-slate-600">
-        Anda sudah memiliki akses ke semua pelatihan premium sampai
+        Kamu sudah memiliki akses ke semua pelatihan premium sampai
         <strong>{{ $activeSubscription->valid_until->locale('id')->translatedFormat('d F Y') }}</strong>.
     </p>
     <x-button as="a" :href="route('pelatihan.index')" variant="primary" size="lg" class="mt-7 w-full">

@@ -12,12 +12,20 @@
         ->take(2)
         ->map(fn ($part) => mb_substr($part, 0, 1))
         ->implode('');
+    $salaryMin = $job->salary_min ?? 0;
+    $salaryMax = $job->salary_max ?? 0;
     $salaryLabel = match (true) {
-        $job->salary_min !== null && $job->salary_max !== null => 'Rp'.number_format($job->salary_min, 0, ',', '.').' – Rp'.number_format($job->salary_max, 0, ',', '.'),
-        $job->salary_min !== null => 'Mulai Rp'.number_format($job->salary_min, 0, ',', '.'),
-        $job->salary_max !== null => 'Sampai Rp'.number_format($job->salary_max, 0, ',', '.'),
+        $salaryMin > 0 && $salaryMax > 0 && $salaryMin === $salaryMax
+            => 'Rp'.number_format($salaryMin, 0, ',', '.'),
+        $salaryMin > 0 && $salaryMax > 0
+            => 'Rp'.number_format($salaryMin, 0, ',', '.').' – Rp'.number_format($salaryMax, 0, ',', '.'),
+        $salaryMin > 0
+            => 'Mulai Rp'.number_format($salaryMin, 0, ',', '.'),
+        $salaryMax > 0
+            => 'Sampai Rp'.number_format($salaryMax, 0, ',', '.'),
         default => null,
     };
+    $isInternship = $job->type === 'magang';
     $daysRemaining = $job->deadline ? today()->diffInDays($job->deadline, false) : null;
 @endphp
 
@@ -68,7 +76,6 @@
         @endif
         @if($salaryLabel)
             <div class="flex items-center gap-2">
-                <span class="font-semibold text-brand-teal" aria-hidden="true">Rp</span>
                 <dt class="sr-only">Rentang gaji</dt>
                 <dd>{{ $salaryLabel }}</dd>
             </div>

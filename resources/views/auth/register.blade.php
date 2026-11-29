@@ -73,7 +73,7 @@
                     value="{{ old('name') }}"
                     required
                     autocomplete="name"
-                    placeholder="Nama lengkap Anda"
+                    placeholder="Nama lengkap kamu"
                     class="block w-full rounded-xl bg-white/10 border @error('name') border-rose-400 ring-1 ring-rose-400 @else border-white/15 @enderror pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-400/70 focus:outline-none focus:ring-2 focus:ring-[#F4A261] focus:border-transparent transition-colors">
             </div>
             @error('name')
@@ -82,7 +82,10 @@
         </div>
 
         <!-- Email -->
-        <div>
+        @php
+            $serverEmailSuggestion = \App\Support\EmailHelper::suggestEmail(old('email'));
+        @endphp
+        <div x-data="emailDomainHint(@js(old('email', '')), @js($serverEmailSuggestion ?? ''))">
             <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-[#F5F3EE]/80 mb-1.5">
                 Alamat Email
             </label>
@@ -96,11 +99,22 @@
                     id="email"
                     name="email"
                     type="email"
-                    value="{{ old('email') }}"
+                    x-model="email"
+                    @input="checkDomain()"
+                    @blur="checkDomain()"
                     required
                     autocomplete="email"
                     placeholder="nama@email.com"
                     class="block w-full rounded-xl bg-white/10 border @error('email') border-rose-400 ring-1 ring-rose-400 @else border-white/15 @enderror pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-400/70 focus:outline-none focus:ring-2 focus:ring-[#F4A261] focus:border-transparent transition-colors">
+            </div>
+            <div x-show="suggestion" x-cloak
+                 class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300/40 bg-amber-400/15 px-3 py-2 text-xs text-amber-100">
+                <span>Maksud kamu <strong class="font-semibold text-white" x-text="suggestion"></strong>?</span>
+                <button type="button"
+                        @click="applySuggestion()"
+                        class="rounded-lg bg-[#F4A261] px-2.5 py-1 text-xs font-bold text-[#124143] transition hover:bg-[#f6b17a]">
+                    Pakai <span x-text="suggestion"></span>
+                </button>
             </div>
             @error('email')
                 <p class="mt-1.5 text-xs text-rose-300">{{ $message }}</p>

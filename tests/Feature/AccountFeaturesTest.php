@@ -30,7 +30,7 @@ class AccountFeaturesTest extends TestCase
 
         $this->get(route('profil.edit'))
             ->assertOk()
-            ->assertSee('Informasi Pribadi')
+            ->assertSee('Edit profil')
             ->assertSee('Nama Lengkap');
 
         $response = $this->patch(route('profil.update'), [
@@ -85,7 +85,7 @@ class AccountFeaturesTest extends TestCase
         $this->actingAs($user)
             ->get(route('pengaturan.index'))
             ->assertOk()
-            ->assertSee('Kelola akun dan preferensi Anda')
+            ->assertSee('Kelola akun dan preferensimu.')
             ->assertSee('Notifikasi');
 
         $this->patchJson(route('pengaturan.notifikasi.update'), [

@@ -5,12 +5,20 @@
         ['label' => $job->type === 'magang' ? 'Magang' : 'Lowongan', 'url' => $fallbackUrl],
         ['label' => $job->title],
     ];
+    $salaryMin = $job->salary_min ?? 0;
+    $salaryMax = $job->salary_max ?? 0;
     $salaryLabel = match (true) {
-        $job->salary_min !== null && $job->salary_max !== null => 'Rp'.number_format($job->salary_min, 0, ',', '.').' – Rp'.number_format($job->salary_max, 0, ',', '.'),
-        $job->salary_min !== null => 'Mulai Rp'.number_format($job->salary_min, 0, ',', '.'),
-        $job->salary_max !== null => 'Sampai Rp'.number_format($job->salary_max, 0, ',', '.'),
+        $salaryMin > 0 && $salaryMax > 0 && $salaryMin === $salaryMax
+            => 'Rp'.number_format($salaryMin, 0, ',', '.'),
+        $salaryMin > 0 && $salaryMax > 0
+            => 'Rp'.number_format($salaryMin, 0, ',', '.').' – Rp'.number_format($salaryMax, 0, ',', '.'),
+        $salaryMin > 0
+            => 'Mulai Rp'.number_format($salaryMin, 0, ',', '.'),
+        $salaryMax > 0
+            => 'Sampai Rp'.number_format($salaryMax, 0, ',', '.'),
         default => 'Tidak dicantumkan',
     };
+    $salaryDtLabel = $job->type === 'magang' ? 'Uang saku' : 'Rentang gaji';
 @endphp
 
 @extends($layout)
@@ -25,6 +33,16 @@
 @section('content')
 <div>
     <x-breadcrumb :items="$breadcrumbItems" />
+    <x-page-header
+        variant="user"
+        :title="$job->title"
+        :description="$job->company_name.' · '.$job->location" />
+    @if($job->isClosed())
+        <div role="status" class="mb-6 flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between">
+            <p>Lowongan ini sudah ditutup.</p>
+            <a href="{{ $fallbackUrl }}" class="shrink-0 font-semibold underline underline-offset-2">Lihat peluang lain</a>
+        </div>
+    @endif
     <div class="grid items-start gap-6 lg:grid-cols-12">
         <article class="cu-card min-w-0 p-5 sm:p-8 lg:col-span-8">
             <header class="flex flex-col gap-5 border-b border-slate-100 pb-6 sm:flex-row sm:items-center">
@@ -49,7 +67,6 @@
                 </div>
             </header>
 
-            <h1 class="mt-6 font-heading text-3xl font-bold leading-tight text-brand-teal sm:text-4xl">{{ $job->title }}</h1>
             <p class="mt-2 text-sm text-slate-500">Diposting {{ $job->created_at->locale('id')->diffForHumans() }}</p>
 
             <section class="mt-8">
@@ -87,8 +104,8 @@
                         <dd class="mt-1 text-sm font-semibold text-slate-800">{{ $job->department ?: 'Tidak dicantumkan' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Rentang gaji</dt>
-                        <dd class="mt-1 text-sm font-semibold text-slate-800">{{ $salaryLabel }}</dd>
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ $salaryDtLabel }}</dt>
+                        <dd class="mt-1 text-sm font-semibold {{ ($salaryMin === 0 && $salaryMax === 0) ? 'text-slate-400' : 'text-slate-800' }}">{{ $salaryLabel }}</dd>
                     </div>
                     @if($job->type === 'magang')
                         <div>
@@ -131,7 +148,7 @@
 
     @if($relatedJobs->isNotEmpty())
         <section class="mt-12">
-            <x-page-header level="2" title="Peluang serupa" description="Peluang lain yang mungkin sesuai denganmu." />
+            <x-page-header variant="user" level="2" title="Peluang serupa" description="Peluang lain yang mungkin sesuai denganmu." />
             <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                 @foreach($relatedJobs as $relatedJob)
                     <x-job-card :job="$relatedJob" />

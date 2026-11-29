@@ -66,7 +66,7 @@ class ApplicationController extends Controller
             }
 
             throw ValidationException::withMessages([
-                'job_listing_id' => 'Anda sudah pernah melamar posisi ini.',
+                'job_listing_id' => 'Kamu sudah pernah melamar posisi ini.',
             ]);
         }
 

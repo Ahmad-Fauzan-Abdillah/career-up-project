@@ -5,9 +5,10 @@
 @section('content')
 <div class="space-y-6">
     <x-page-header
-        title="Riwayat pendaftaran"
+        variant="user"
+        title="Riwayat Pendaftaran"
         description="Pantau perkembangan lamaran pekerjaan dan magang yang telah kamu kirim."
-        eyebrow="Aktivitas karier" />
+    />
 
     <nav class="flex flex-wrap gap-2" aria-label="Filter status lamaran">
         @foreach(['' => 'Semua', 'Diproses' => 'Diproses', 'Diterima' => 'Diterima', 'Ditolak' => 'Ditolak', 'Dibatalkan' => 'Dibatalkan'] as $value => $label)
@@ -63,8 +64,7 @@
             @endforeach
         </ol>
     @else
-        <x-empty-state>
-            <p>Belum ada riwayat pendaftaran. Cari peluang yang sesuai dan kirim lamaran pertamamu.</p>
+        <x-empty-state variant="compact" icon="history" title="Belum ada riwayat pendaftaran" description="Cari peluang yang sesuai dan kirim lamaran pertamamu.">
             <x-slot:action>
                 <x-button as="a" :href="route('lowongan.index')" variant="primary">Cari lowongan</x-button>
             </x-slot:action>

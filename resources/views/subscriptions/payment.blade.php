@@ -4,7 +4,11 @@
 
 @section('content')
 <div class="mx-auto max-w-5xl space-y-6">
-    <x-page-header title="Pembayaran" description="Lakukan pembayaran sesuai nominal, lalu unggah bukti untuk diverifikasi." eyebrow="Langganan">
+    <x-breadcrumb :items="[
+        ['label' => 'Berlangganan', 'url' => route('subscriptions.index', ['training' => $training->id])],
+        ['label' => 'Pembayaran'],
+    ]" />
+    <x-page-header variant="user" title="Pembayaran" description="Lakukan pembayaran sesuai nominal, lalu unggah bukti untuk diverifikasi.">
         <x-slot:actions><x-button as="a" :href="route('subscriptions.index', ['training' => $training->id])" variant="secondary">Kembali ke paket</x-button></x-slot:actions>
     </x-page-header>
 
@@ -45,12 +49,16 @@
         </section>
     </div>
 
-    <form method="POST" action="{{ route('subscriptions.pay') }}" enctype="multipart/form-data" class="cu-card space-y-4 p-5" x-data="{ fileName: '' }">
+    <form method="POST" action="{{ route('subscriptions.pay') }}" enctype="multipart/form-data" class="cu-card space-y-4 p-5">
         @csrf
-        <label for="payment_proof" class="cu-label">Unggah bukti pembayaran (JPG, PNG, atau PDF; maksimal 2 MB)</label>
-        <input id="payment_proof" name="payment_proof" type="file" accept=".jpg,.jpeg,.png,.pdf" required class="cu-field file:mr-3 file:rounded-lg file:border-0 file:bg-brand-teal file:px-3 file:py-2 file:font-semibold file:text-white" @change="fileName = $event.target.files?.[0]?.name || ''" aria-describedby="payment-proof-help">
-        <p id="payment-proof-help" class="text-sm text-slate-600" x-text="fileName || 'Pilih bukti pembayaran yang jelas.'"></p>
-        @error('payment_proof')<p class="text-sm text-rose-800" role="alert">{{ $message }}</p>@enderror
+        <x-file-picker
+            name="payment_proof"
+            label="Bukti pembayaran (JPG, PNG, atau PDF; maksimal 2 MB)"
+            button-text="Pilih bukti pembayaran"
+            accept=".jpg,.jpeg,.png,.pdf"
+            help="Pilih bukti pembayaran yang jelas."
+            required
+            id="payment_proof" />
         <x-button type="submit" variant="primary" size="lg" class="w-full">Kirim untuk verifikasi</x-button>
     </form>
 </div>

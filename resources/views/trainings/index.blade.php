@@ -5,14 +5,49 @@
 @section('content')
 <div class="space-y-6">
     <x-page-header
+        variant="user"
         title="Pelatihan"
-        description="Pilih kelas yang sesuai dengan tujuan belajar dan jadwalmu."
-        eyebrow="Belajar dan berkembang" />
+        description="Pilih kelas yang sesuai dengan tujuan belajar dan jadwalmu." />
 
     @if(session('subscription_active_until'))
         <p role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-950">
             Langganan aktif sampai {{ \Illuminate\Support\Carbon::parse(session('subscription_active_until'))->locale('id')->translatedFormat('d F Y') }}.
         </p>
+    @endif
+
+    <nav class="flex flex-wrap gap-2" aria-label="Jenis pelatihan">
+        @foreach(['akan-datang' => 'Akan datang', 'saya' => 'Pelatihan saya'] as $value => $label)
+            <a href="{{ route('pelatihan.index', array_filter(['tab' => $value, 'category' => $category, 'q' => $keyword], fn ($value) => $value !== null && $value !== '')) }}"
+               @class([
+                    'rounded-full border px-4 py-2 text-sm font-semibold transition',
+                    'border-brand-teal bg-brand-teal text-white' => $tab === $value,
+                    'border-slate-300 bg-white text-slate-700 hover:border-brand-teal hover:text-brand-teal' => $tab !== $value,
+               ])
+               @if($tab === $value) aria-current="page" @endif>
+                {{ $label }}
+            </a>
+        @endforeach
+    </nav>
+
+    <nav class="flex flex-wrap gap-2" aria-label="Filter kategori pelatihan">
+        @foreach(['' => 'Semua', 'Gratis' => 'Gratis', 'Premium' => 'Premium'] as $value => $label)
+            <a href="{{ route('pelatihan.index', array_filter(['tab' => $tab, 'category' => $value ?: null, 'q' => $keyword], fn ($value) => $value !== null && $value !== '')) }}"
+               @class([
+                    'rounded-full border px-3 py-1.5 text-xs font-semibold transition',
+                    'border-brand-teal bg-brand-teal text-white' => $category === ($value ?: null),
+                    'border-slate-300 bg-white text-slate-700 hover:border-brand-teal hover:text-brand-teal' => $category !== ($value ?: null),
+               ])
+               @if($category === ($value ?: null)) aria-current="page" @endif>
+                {{ $label }}
+            </a>
+        @endforeach
+    </nav>
+
+    @if($keyword !== null && $keyword !== '')
+        <div class="inline-flex items-center gap-2 rounded-full border border-brand-line bg-white px-3 py-1.5 text-sm text-slate-700">
+            <span>Hasil untuk '{{ $keyword }}'</span>
+            <a href="{{ request()->fullUrlWithQuery(['q' => null]) }}" class="font-semibold text-brand-teal underline" aria-label="Hapus pencarian">Hapus</a>
+        </div>
     @endif
 
     @if($trainings->isNotEmpty())
@@ -22,7 +57,11 @@
             @endforeach
         </div>
     @else
-        <x-empty-state>Belum ada pelatihan yang sesuai. Pantau terus ya!</x-empty-state>
+        <x-empty-state
+            variant="compact"
+            icon="briefcase"
+            :title="$tab === 'saya' ? 'Belum ada pelatihan di daftar kamu' : 'Belum ada pelatihan yang akan datang'"
+            :description="($keyword !== null && $keyword !== '') || $category ? 'Coba ubah pencarian atau filter kategori.' : 'Pelatihan yang sesuai akan muncul di sini.'" />
     @endif
 
     <x-pagination :paginator="$trainings" />

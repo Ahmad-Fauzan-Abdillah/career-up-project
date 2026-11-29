@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Training;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class TrainingController extends Controller
@@ -13,19 +14,40 @@ class TrainingController extends Controller
      */
     public function index(Request $request): View
     {
-        $keyword = is_string($request->query('q')) ? $request->query('q') : null;
-        $trainings = Training::published()
+        $validated = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'tab' => ['nullable', Rule::in(['akan-datang', 'saya'])],
+            'category' => ['nullable', Rule::in(['Gratis', 'Premium'])],
+        ]);
+        $keyword = isset($validated['q']) ? trim($validated['q']) : null;
+        $tab = $validated['tab'] ?? 'akan-datang';
+        $category = $validated['category'] ?? null;
+
+        $query = Training::query()
             ->withCount('enrollments')
             ->withExists(['enrollments as is_enrolled' => fn ($query) => $query->where('user_id', $request->user()->id)])
-            ->when($keyword, function ($query, $keyword) {
-                $query->where('title', 'like', '%'.$keyword.'%');
+            ->when($keyword !== null && $keyword !== '', function ($query) use ($keyword) {
+                $query->where(fn ($query) => $query->where('title', 'like', '%'.$keyword.'%')
+                    ->orWhere('description', 'like', '%'.$keyword.'%')
+                    ->orWhere('mentor_name', 'like', '%'.$keyword.'%'));
             })
-            ->latest()
-            ->paginate(8)
-            ->withQueryString();
+            ->when($category, fn ($query, $category) => $query->where('category', $category));
+
+        if ($tab === 'saya') {
+            $query->published()
+                ->whereHas('enrollments', fn ($query) => $query->where('user_id', $request->user()->id))
+                ->orderByDesc('schedule_date')
+                ->orderByDesc('start_time');
+        } else {
+            $query->akanDatang()
+                ->orderBy('schedule_date')
+                ->orderBy('start_time');
+        }
+
+        $trainings = $query->paginate(8)->withQueryString();
         $hasActiveSubscription = $request->user()->activeSubscription() !== null;
 
-        return view('trainings.index', compact('trainings', 'keyword', 'hasActiveSubscription'));
+        return view('trainings.index', compact('trainings', 'keyword', 'tab', 'category', 'hasActiveSubscription'));
     }
 
     /**

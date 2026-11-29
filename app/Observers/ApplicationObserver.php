@@ -18,7 +18,7 @@ class ApplicationObserver
         UserNotification::create([
             'user_id' => $application->user_id,
             'title' => 'Lamaran terkirim',
-            'message' => 'Lamaran Anda untuk posisi '.$application->jobListing->title.' telah berhasil dikirim.',
+            'message' => 'Lamaranmu untuk posisi '.$application->jobListing->title.' telah berhasil dikirim.',
             'url' => route('riwayat.show', $application),
             'type' => 'success',
         ]);
@@ -35,7 +35,7 @@ class ApplicationObserver
             return;
         }
 
-        $message = 'Status lamaran Anda untuk '.($application->jobListing?->title ?? 'lowongan')
+        $message = 'Status lamaranmu untuk '.($application->jobListing?->title ?? 'lowongan')
             ." berubah menjadi {$application->status}.";
         if (filled($application->notes)) {
             $message .= ' Catatan admin: '.$application->notes;

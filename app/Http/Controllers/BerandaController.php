@@ -13,10 +13,9 @@ class BerandaController extends Controller
      */
     public function index(): View
     {
-        $latestJobs = JobListing::published()->lowongan()->latest()->take(8)->get();
-        $internships = JobListing::published()->magang()->latest()->take(8)->get();
-        $popularTrainings = Training::published()
-            ->whereDate('schedule_date', '>=', today())
+        $latestJobs = JobListing::terbuka()->lowongan()->latest()->take(8)->get();
+        $internships = JobListing::terbuka()->magang()->latest()->take(8)->get();
+        $popularTrainings = Training::akanDatang()
             ->withCount('enrollments')
             ->orderBy('schedule_date')
             ->take(8)

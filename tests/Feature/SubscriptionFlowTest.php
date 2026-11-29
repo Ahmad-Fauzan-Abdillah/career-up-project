@@ -162,7 +162,7 @@ class SubscriptionFlowTest extends TestCase
             ->assertOk()
             ->assertSee('Ringkasan Pembayaran')
             ->assertSee('Kode unik')
-            ->assertSee('Unggah bukti pembayaran');
+            ->assertSee('Pilih bukti pembayaran');
 
         $this->post(route('subscriptions.pay'), [
             'payment_proof' => $this->fakePdf(),

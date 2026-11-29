@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="mx-auto max-w-5xl space-y-6">
-    <x-page-header title="Berlangganan pelatihan" description="Pilih paket untuk mendapatkan akses ke pelatihan premium." eyebrow="Langganan">
+    <x-page-header variant="user" title="Berlangganan pelatihan" description="Pilih paket untuk mendapatkan akses ke pelatihan premium.">
         <x-slot:actions><x-button as="a" :href="route('pelatihan.show', $training)" variant="secondary">Kembali ke pelatihan</x-button></x-slot:actions>
     </x-page-header>
     <p class="text-sm font-semibold text-slate-800">{{ $training->title }}</p>

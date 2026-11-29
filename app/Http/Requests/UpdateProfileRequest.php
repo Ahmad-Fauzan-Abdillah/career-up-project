@@ -17,11 +17,11 @@ class UpdateProfileRequest extends FormRequest
         return [
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'name' => ['required', 'string', 'max:255'],
-            'phone' => ['required', 'string', 'max:30'],
-            'gender' => ['nullable', Rule::in(['Laki-laki', 'Perempuan', 'Lainnya'])],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'gender' => ['nullable', Rule::in(['Laki-laki', 'Perempuan'])],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->user()->id)],
-            'location' => ['required', 'string', 'max:255'],
-            'bio' => ['nullable', 'string', 'max:5000'],
+            'location' => ['nullable', 'string', 'max:255'],
+            'bio' => ['nullable', 'string', 'max:500'],
             'skills' => ['nullable', 'array'],
             'skills.*.id' => ['nullable', 'integer', Rule::exists('user_skills', 'id')->where('user_id', $this->user()->id)],
             'skills.*.skill_name' => ['nullable', 'string', 'max:255'],
@@ -46,11 +46,12 @@ class UpdateProfileRequest extends FormRequest
             'avatar.image' => 'Foto profil harus berupa gambar.',
             'avatar.max' => 'Ukuran foto profil maksimal 2 MB.',
             'name.required' => 'Nama lengkap wajib diisi.',
-            'phone.required' => 'Nomor telepon wajib diisi.',
+            'phone.max' => 'Nomor telepon maksimal 30 karakter.',
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email sudah digunakan akun lain.',
-            'location.required' => 'Lokasi wajib diisi.',
+            'location.max' => 'Lokasi maksimal 255 karakter.',
+            'bio.max' => 'Tentang saya maksimal 500 karakter.',
         ];
     }
 }

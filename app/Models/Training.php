@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -121,6 +120,22 @@ class Training extends Model
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', 'terbit');
+    }
+
+    public function scopeAkanDatang(Builder $query): Builder
+    {
+        $today = today()->toDateString();
+        $time = now()->format('H:i:s');
+
+        return $query->published()
+            ->where(function (Builder $query) use ($today, $time): void {
+                $query->whereDate('schedule_date', '>', $today)
+                    ->orWhere(function (Builder $query) use ($today, $time): void {
+                        $query->whereDate('schedule_date', $today)
+                            ->whereNotNull('end_time')
+                            ->whereTime('end_time', '>=', $time);
+                    });
+            });
     }
 
     private function uniqueSlug(string $base): string
