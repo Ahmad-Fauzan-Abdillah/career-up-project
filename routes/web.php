@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\TrainingController as AdminTrainingController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\ApplicationHistoryController;
+use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -24,7 +25,6 @@ use App\Http\Controllers\TrainingAccessController;
 use App\Http\Controllers\TrainingCertificateController;
 use App\Http\Controllers\TrainingController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -67,25 +67,23 @@ Route::middleware('auth')->group(function () {
 
         return redirect()->route('beranda')->with('status', 'Email berhasil diverifikasi.');
     })->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
-    Route::post('/email/verification-notification', function (Request $request) {
-        if ($request->user()->hasVerifiedEmail()) {
-            return redirect()->route('beranda')->with('status', 'Emailmu sudah terverifikasi.');
-        }
-
-        $request->user()->sendEmailVerificationNotification();
-
-        return back()
-            ->with('status', 'Link verifikasi berhasil dikirim ke emailmu.')
-            ->with('verification_cooldown', 60);
-    })->middleware('throttle:verification-resend')->name('verification.send');
+    Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])
+        ->name('verification.send');
 
     // Pengguna Routes
     Route::middleware('role:pengguna')->group(function () {
         Route::get('/beranda', [BerandaController::class, 'index'])->name('beranda');
         Route::get('/cari', [SearchController::class, 'index'])->name('cari.index');
 
-        Route::get('/jobs/{job}/apply', [ApplicationController::class, 'create'])->middleware('verified')->name('jobs.apply');
-        Route::post('/jobs/{job}/apply', [ApplicationController::class, 'store'])->middleware(['verified', 'throttle:uploads'])->name('jobs.apply.store');
+        Route::get('/jobs/{job}/apply', [ApplicationController::class, 'create'])
+            ->middleware(config('careerup.require_email_verification_to_apply') ? 'verified' : [])
+            ->name('jobs.apply');
+        Route::post('/jobs/{job}/apply', [ApplicationController::class, 'store'])
+            ->middleware(array_filter([
+                config('careerup.require_email_verification_to_apply') ? 'verified' : null,
+                'throttle:uploads',
+            ]))
+            ->name('jobs.apply.store');
         Route::get('/applications/{application}/cv', [ApplicationController::class, 'downloadCv'])->name('applications.cv');
 
         // Lowongan, Magang & Pelatihan Listing

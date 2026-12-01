@@ -35,10 +35,12 @@
 
                 <div class="grid gap-5 sm:grid-cols-2">
                     <x-form-field name="phone" label="Nomor telepon" required help="Nomor aktif (diutamakan WhatsApp) untuk dihubungi rekruter.">
-                        <input id="phone" name="phone" type="tel" value="{{ old('phone', auth()->user()->phone) }}" required autocomplete="tel"
-                               placeholder="812 3456 7890"
-                               aria-describedby="phone-help"
-                               class="cu-field">
+                        <x-phone-input
+                            name="phone"
+                            id="phone"
+                            :value="old('phone', auth()->user()->phone)"
+                            required
+                            described-by="phone-help" />
                     </x-form-field>
 
                     <x-form-field name="email" label="Email" required help="Kabar status lamaran akan dikirim ke alamat email ini.">

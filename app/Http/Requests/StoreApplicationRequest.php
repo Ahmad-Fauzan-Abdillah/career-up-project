@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\JobListing;
+use App\Support\PhoneNumber;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -11,10 +12,16 @@ class StoreApplicationRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $job = $this->route('job');
-
-        $this->merge([
+        $input = [
             'job_listing_id' => $job instanceof JobListing ? $job->id : $job,
-        ]);
+        ];
+
+        $phone = $this->input('phone');
+        if (is_string($phone) && trim($phone) !== '') {
+            $input['phone'] = PhoneNumber::national($phone);
+        }
+
+        $this->merge($input);
     }
 
     public function authorize(): bool
@@ -31,7 +38,7 @@ class StoreApplicationRequest extends FormRequest
                     ->where(fn ($query) => $query->where('user_id', $this->user()->id)),
             ],
             'full_name' => ['required', 'string', 'max:255'],
-            'phone' => ['required', 'string', 'max:30'],
+            'phone' => ['required', 'string', 'max:30', 'regex:'.PhoneNumber::VALIDATION_PATTERN],
             'email' => ['required', 'email', 'max:255'],
             'domicile' => ['required', 'string', 'max:255'],
             'cv' => ['required', 'file', 'mimes:pdf', 'max:2048'],
@@ -44,6 +51,7 @@ class StoreApplicationRequest extends FormRequest
             'job_listing_id.unique' => 'Kamu sudah pernah melamar posisi ini.',
             'full_name.required' => 'Nama lengkap wajib diisi.',
             'phone.required' => 'Nomor handphone wajib diisi.',
+            'phone.regex' => 'Nomor handphone harus berupa nomor seluler Indonesia yang valid.',
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'domicile.required' => 'Lokasi domisili wajib diisi.',

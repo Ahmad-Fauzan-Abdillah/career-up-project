@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateProfileRequest;
+use App\Support\EmailHelper;
+use App\Support\EmailVerificationSender;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -51,7 +53,7 @@ class ProfileController extends Controller
         ]);
     }
 
-    public function update(UpdateProfileRequest $request): RedirectResponse
+    public function update(UpdateProfileRequest $request, EmailVerificationSender $verificationSender): RedirectResponse
     {
         $user = $request->user();
         $validated = $request->validated();
@@ -82,12 +84,20 @@ class ProfileController extends Controller
             $this->replaceRecords($user->experiences(), $experiences, ['position', 'company', 'period', 'description']);
         });
 
-        if ($user->wasChanged('email')) {
-            $user->sendEmailVerificationNotification();
-        }
+        $emailChanged = $user->wasChanged('email');
+        $sent = $emailChanged ? $verificationSender->send($user) : null;
 
         if (isset($validated['avatar']) && $oldAvatar) {
             Storage::disk('public')->delete($oldAvatar);
+        }
+
+        if ($emailChanged) {
+            $redirect = redirect()->route('verification.notice')
+                ->with('verification_email_sent', $sent);
+
+            return $sent
+                ? $redirect->with('status', 'Link verifikasi dikirim ke '.EmailHelper::mask($user->email).'.')
+                : $redirect->with('error', EmailVerificationSender::FAILURE_MESSAGE);
         }
 
         return redirect()->route('profil.index')

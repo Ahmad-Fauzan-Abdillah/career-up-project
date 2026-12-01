@@ -20,7 +20,7 @@ class AuthenticationTest extends TestCase
         $response->assertSee('Buat akun baru');
     }
 
-    public function test_pengguna_can_register_and_is_redirected_to_beranda(): void
+    public function test_pengguna_can_register_and_is_redirected_to_email_verification(): void
     {
         $response = $this->post('/register', [
             'name' => 'Budi Santoso',
@@ -39,7 +39,7 @@ class AuthenticationTest extends TestCase
             'user_id' => User::where('email', 'budi@example.com')->value('id'),
             'title' => 'Selamat datang di CareerUp',
         ]);
-        $response->assertRedirect(route('beranda'));
+        $response->assertRedirect(route('verification.notice'));
     }
 
     public function test_registration_fails_if_password_does_not_meet_complexity(): void

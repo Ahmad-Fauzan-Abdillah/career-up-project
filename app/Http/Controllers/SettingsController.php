@@ -6,6 +6,7 @@ use App\Http\Requests\UpdateEmailRequest;
 use App\Http\Requests\UpdateNotificationPreferenceRequest;
 use App\Http\Requests\UpdatePasswordRequest;
 use App\Support\EmailHelper;
+use App\Support\EmailVerificationSender;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -62,7 +63,7 @@ class SettingsController extends Controller
         ]);
     }
 
-    public function updateEmail(UpdateEmailRequest $request): RedirectResponse
+    public function updateEmail(UpdateEmailRequest $request, EmailVerificationSender $verificationSender): RedirectResponse
     {
         $user = $request->user();
         $newEmail = $request->validated('email');
@@ -72,11 +73,17 @@ class SettingsController extends Controller
             'email_verified_at' => null,
         ])->save();
 
-        $user->sendEmailVerificationNotification();
+        $sent = $verificationSender->send($user);
 
         $redirect = redirect()->route('verification.notice')
-            ->with('status', "Link verifikasi dikirim ke {$newEmail}")
-            ->with('verification_cooldown', 60);
+            ->with('verification_email_sent', $sent);
+
+        if ($sent) {
+            $redirect->with('status', 'Link verifikasi dikirim ke '.EmailHelper::mask($newEmail).'.')
+                ->with('verification_cooldown', 60);
+        } else {
+            $redirect->with('error', EmailVerificationSender::FAILURE_MESSAGE);
+        }
 
         if ($suggestion = EmailHelper::suggestEmail($newEmail)) {
             $redirect->with('email_suggestion', $suggestion);

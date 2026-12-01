@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
 use App\Models\User;
+use App\Support\EmailHelper;
+use App\Support\EmailVerificationSender;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Auth\Events\Registered;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -44,9 +46,16 @@ class RegisterController extends Controller
 
         Auth::login($user);
         event(new Registered($user));
-
         $request->session()->regenerate();
 
-        return redirect()->route('beranda');
+        $sent = $user->verificationEmailWasSent();
+        $redirect = redirect()->route('verification.notice')
+            ->with('verification_email_sent', $sent);
+
+        if ($sent) {
+            return $redirect->with('status', 'Link verifikasi dikirim ke '.EmailHelper::mask($user->email).'.');
+        }
+
+        return $redirect->with('error', EmailVerificationSender::FAILURE_MESSAGE);
     }
 }

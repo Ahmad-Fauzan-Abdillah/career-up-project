@@ -103,6 +103,7 @@
                     @input="checkDomain()"
                     @blur="checkDomain()"
                     required
+                    maxlength="255"
                     autocomplete="email"
                     placeholder="nama@email.com"
                     class="block w-full rounded-xl bg-white/10 border @error('email') border-rose-400 ring-1 ring-rose-400 @else border-white/15 @enderror pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-400/70 focus:outline-none focus:ring-2 focus:ring-[#F4A261] focus:border-transparent transition-colors">

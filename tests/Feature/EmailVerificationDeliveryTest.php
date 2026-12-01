@@ -1,0 +1,85 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use App\Support\EmailVerificationSender;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
+use Mockery\MockInterface;
+use Tests\TestCase;
+
+class EmailVerificationDeliveryTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_registration_sends_exactly_one_verification_to_the_users_own_email(): void
+    {
+        Notification::fake();
+
+        $response = $this->post(route('register'), [
+            'name' => 'Budi Santoso',
+            'email' => 'budi@example.com',
+            'password' => 'Rahasia123!',
+            'role' => 'pengguna',
+        ]);
+
+        $user = User::where('email', 'budi@example.com')->firstOrFail();
+
+        $response->assertRedirect(route('verification.notice'));
+        $this->assertSame($user->email, $user->routeNotificationFor('mail'));
+        $this->assertFalse(is_subclass_of(VerifyEmail::class, ShouldQueue::class));
+        $this->assertFalse(is_subclass_of(ResetPassword::class, ShouldQueue::class));
+        Notification::assertSentTo($user, VerifyEmail::class);
+        Notification::assertCount(1);
+    }
+
+    public function test_failed_verification_delivery_shows_an_error_without_a_success_claim(): void
+    {
+        Notification::fake();
+        $user = User::factory()->unverified()->create();
+
+        $this->mock(EmailVerificationSender::class, function (MockInterface $mock): void {
+            $mock->shouldReceive('send')->once()->andReturnFalse();
+        });
+
+        $this->actingAs($user)
+            ->patch(route('pengaturan.email.update'), ['email' => 'baru@example.com'])
+            ->assertRedirect(route('verification.notice'))
+            ->assertSessionHas('error', EmailVerificationSender::FAILURE_MESSAGE)
+            ->assertSessionHas('verification_email_sent', false);
+
+        $this->get(route('verification.notice'))
+            ->assertDontSee('Kami telah mengirim link verifikasi ke');
+    }
+
+    public function test_resend_is_limited_to_one_attempt_per_minute_per_user(): void
+    {
+        Notification::fake();
+        $user = User::factory()->unverified()->create();
+        $this->travelTo(now()->startOfDay()->addHours(12));
+
+        $this->actingAs($user)
+            ->post(route('verification.send'))
+            ->assertSessionHas('verification_email_sent', true);
+
+        $this->post(route('verification.send'))
+            ->assertSessionHas('error', fn (string $message): bool => str_contains($message, 'Tunggu'));
+
+        for ($attempt = 2; $attempt <= 5; $attempt++) {
+            $this->travel(61)->seconds();
+            $this->post(route('verification.send'))
+                ->assertSessionHas('verification_email_sent', true);
+        }
+
+        $this->travel(61)->seconds();
+        $this->post(route('verification.send'))
+            ->assertSessionHas('error', fn (string $message): bool => str_contains($message, 'Batas kirim ulang hari ini'));
+
+        Notification::assertSentTo($user, VerifyEmail::class);
+        Notification::assertCount(5);
+    }
+}

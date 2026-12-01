@@ -19,7 +19,7 @@
             <h2 class="font-heading text-xl font-bold text-brand-teal">Informasi pelamar</h2>
             <dl class="mt-4 space-y-3 text-sm">
                 <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Email</dt><dd class="mt-1 text-slate-800">{{ $application->email }}</dd></div>
-                <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Telepon</dt><dd class="mt-1 text-slate-800">{{ $application->phone }}</dd></div>
+                <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Telepon</dt><dd class="mt-1 text-slate-800">{{ $application->phone_display }}</dd></div>
                 <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Domisili</dt><dd class="mt-1 text-slate-800">{{ $application->domicile }}</dd></div>
                 <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Dikirim</dt><dd class="mt-1 text-slate-800">{{ $application->created_at->locale('id')->translatedFormat('d F Y, H:i') }}</dd></div>
             </dl>

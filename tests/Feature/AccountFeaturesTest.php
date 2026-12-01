@@ -7,6 +7,7 @@ use App\Models\UserNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -16,6 +17,7 @@ class AccountFeaturesTest extends TestCase
 
     public function test_profile_and_edit_form_render_and_profile_can_be_updated_with_avatar(): void
     {
+        Notification::fake();
         Storage::fake('public');
         $user = $this->createUser();
 
@@ -43,7 +45,7 @@ class AccountFeaturesTest extends TestCase
             'avatar' => UploadedFile::fake()->createWithContent('avatar.png', $this->tinyPng()),
         ]);
 
-        $response->assertRedirect(route('profil.index'));
+        $response->assertRedirect(route('verification.notice'));
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
             'name' => 'Nama Baru',

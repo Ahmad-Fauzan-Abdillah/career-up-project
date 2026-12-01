@@ -254,7 +254,14 @@
             @if($showVerifyBanner)
                 <div class="border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900">
                     <div class="x-container flex flex-wrap items-center justify-between gap-2">
-                        <span>Emailmu belum terverifikasi. Verifikasi diperlukan sebelum kamu dapat mengirim lamaran.</span>
+                        <span>
+                            Emailmu belum terverifikasi.
+                            @if(config('careerup.require_email_verification_to_apply'))
+                                Verifikasi diperlukan sebelum kamu dapat mengirim lamaran.
+                            @else
+                                Verifikasi email dianjurkan agar akunmu dapat menerima pemberitahuan penting.
+                            @endif
+                        </span>
                         <a href="{{ route('pengaturan.email') }}" class="shrink-0 font-bold underline underline-offset-2 hover:text-amber-700">Verifikasi email</a>
                     </div>
                 </div>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\PhoneNumber;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -12,12 +13,21 @@ class UpdateProfileRequest extends FormRequest
         return $this->user()?->role === 'pengguna';
     }
 
+    protected function prepareForValidation(): void
+    {
+        $phone = $this->input('phone');
+
+        if (is_string($phone) && trim($phone) !== '') {
+            $this->merge(['phone' => PhoneNumber::national($phone)]);
+        }
+    }
+
     public function rules(): array
     {
         return [
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'name' => ['required', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:30'],
+            'phone' => ['nullable', 'string', 'max:30', 'regex:'.PhoneNumber::VALIDATION_PATTERN],
             'gender' => ['nullable', Rule::in(['Laki-laki', 'Perempuan'])],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->user()->id)],
             'location' => ['nullable', 'string', 'max:255'],
@@ -47,6 +57,7 @@ class UpdateProfileRequest extends FormRequest
             'avatar.max' => 'Ukuran foto profil maksimal 2 MB.',
             'name.required' => 'Nama lengkap wajib diisi.',
             'phone.max' => 'Nomor telepon maksimal 30 karakter.',
+            'phone.regex' => 'Nomor telepon harus berupa nomor seluler Indonesia yang valid.',
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email sudah digunakan akun lain.',

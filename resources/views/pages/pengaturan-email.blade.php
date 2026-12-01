@@ -29,11 +29,17 @@
                     Belum terverifikasi
                 </span>
                 <h2 class="mt-3 font-heading text-2xl font-bold text-brand-teal">Cek email kamu</h2>
-                <p class="mt-2 text-sm text-slate-600">
-                    Kami telah mengirim link verifikasi ke
-                    <strong class="font-semibold text-[#124143]">{{ $maskedEmail }}</strong>.
-                    Klik tautan tersebut untuk mengaktifkan akunmu.
-                </p>
+                @if(session('verification_email_sent'))
+                    <p class="mt-2 text-sm text-slate-600">
+                        Kami telah mengirim link verifikasi ke
+                        <strong class="font-semibold text-[#124143]">{{ $maskedEmail }}</strong>.
+                        Klik tautan tersebut untuk mengaktifkan akunmu.
+                    </p>
+                @else
+                    <p class="mt-2 text-sm text-slate-600">
+                        Verifikasi email untuk mengaktifkan akunmu dan menerima pemberitahuan penting.
+                    </p>
+                @endif
 
                 <div class="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row"
                      x-data="resendCooldown({{ (int) session('verification_cooldown', 0) }}, '{{ $user->id }}')">
@@ -54,15 +60,7 @@
                     </a>
                 </div>
 
-                @if(app()->isLocal() && config('mail.default') === 'log')
-                    <div class="mt-6 rounded-xl border border-sky-200 bg-sky-50 p-4 text-left text-xs text-sky-900 sm:text-sm">
-                        <p class="font-semibold">Mode Pengembang (Local &amp; MAIL_MAILER=log)</p>
-                        <p class="mt-1">
-                            Email verifikasi tidak dikirim ke internet karena <code class="rounded bg-sky-100 px-1.5 py-0.5 font-mono text-xs">MAIL_MAILER=log</code> aktif di lingkungan local.
-                            Salin URL verifikasi dari file <code class="rounded bg-sky-100 px-1.5 py-0.5 font-mono text-xs">storage/logs/laravel.log</code>.
-                        </p>
-                    </div>
-                @endif
+                <p class="mt-3 text-xs text-slate-500">Belum masuk? Cek folder Spam atau Promosi, atau kirim ulang.</p>
             @endif
         </section>
 
@@ -142,16 +140,9 @@
                         <li>Buka kotak masuk email <strong class="text-slate-800">{{ $maskedEmail }}</strong>.</li>
                         <li>Klik tombol verifikasi di dalam email dari CareerUp.</li>
                         <li>Kembali ke CareerUp untuk langsung melamar lowongan atau magang.</li>
+                        <li>Belum menerima email? Cek folder Spam, atau ganti email jika alamat salah ketik.</li>
                     </ol>
                 </x-card>
-
-                <div class="rounded-2xl border border-amber-200 bg-amber-50/80 p-5 text-xs leading-5 text-amber-900 sm:text-sm">
-                    <p class="font-semibold">Tips folder spam</p>
-                    <ul class="mt-2 list-disc space-y-1.5 pl-4">
-                        <li>Periksa folder <strong>Spam</strong>, <strong>Junk</strong>, atau tab <strong>Promosi</strong> di kotak masukmu.</li>
-                        <li>Jika alamat email salah ketik, ubah melalui <a href="#change-email" class="font-semibold underline underline-offset-2">form ganti email</a>.</li>
-                    </ul>
-                </div>
             </div>
         </x-slot:aside>
     </x-page-layout>

@@ -2,18 +2,56 @@
 
 namespace App\Models;
 
+use App\Support\EmailVerificationSender;
+use App\Support\PhoneNumber;
 use Database\Factories\UserFactory;
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Throwable;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    private bool $verificationEmailSent = false;
+
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->verificationEmailSent = false;
+
+        try {
+            $this->notifyNow(new VerifyEmail);
+            $this->verificationEmailSent = true;
+        } catch (Throwable $exception) {
+            EmailVerificationSender::logFailure($this, $exception);
+        }
+    }
+
+    public function verificationEmailWasSent(): bool
+    {
+        return $this->verificationEmailSent;
+    }
+
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notifyNow(new ResetPassword($token));
+    }
+
+    public function setPhoneAttribute(mixed $value): void
+    {
+        $this->attributes['phone'] = PhoneNumber::normalize($value);
+    }
+
+    public function getPhoneDisplayAttribute(): string
+    {
+        return PhoneNumber::display($this->attributes['phone'] ?? null);
+    }
 
     /**
      * The attributes that are mass assignable.
