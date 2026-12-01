@@ -268,7 +268,7 @@
             @endif
 
             <!-- Main Content Area berlatar Cream (F5F3EE) -->
-            <main class="min-h-0 flex-1 @yield('main-class', 'bg-[#F5F3EE] py-6')">
+            <main class="min-h-0 flex-1 @yield('main-class', 'bg-[#F5F3EE] py-6') pb-10">
                 <div class="@yield('content-container-class', 'x-container')">
                     @yield('content')
                 </div>

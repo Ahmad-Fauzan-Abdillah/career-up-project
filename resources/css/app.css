@@ -126,6 +126,11 @@
         scroll-snap-align: start;
     }
 
+    .x-training-scroll-card {
+        flex: 0 0 min(18rem, calc(100vw - 3.5rem));
+        scroll-snap-align: start;
+    }
+
     .x-job-row {
         display: flex;
         flex-direction: column;

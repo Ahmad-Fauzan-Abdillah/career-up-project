@@ -60,8 +60,8 @@ class ModelAndSeederTest extends TestCase
 
         $active = Subscription::factory()->active()->for($user)->create([
             'plan_type' => 'tahunan',
-            'price' => 490000,
-            'valid_until' => today()->addMonth(),
+            'price' => config('subscription.plans.tahunan.price'),
+            'valid_until' => today()->addMonths(config('subscription.plans.tahunan.months')),
         ]);
 
         $this->assertNotNull($user->fresh()->activeSubscription());

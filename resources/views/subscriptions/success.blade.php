@@ -41,11 +41,11 @@
             </div>
             <div class="flex justify-between gap-4">
                 <dt class="text-slate-500">Paket</dt>
-                <dd class="font-semibold text-slate-800">{{ $subscription->plan_type === 'bulanan' ? 'Paket Bulanan' : 'Paket Tahunan' }}</dd>
+                <dd class="font-semibold text-slate-800">{{ $plan['label'] ?? 'Paket Premium' }}</dd>
             </div>
             <div class="flex justify-between gap-4">
                 <dt class="text-slate-500">Harga</dt>
-                <dd class="font-semibold text-slate-800">Rp {{ number_format($subscription->price, 0, ',', '.') }}</dd>
+                <dd class="font-semibold text-slate-800">{{ \App\Support\Rupiah::format($subscription->price) }}</dd>
             </div>
             <div class="flex justify-between gap-4">
                 <dt class="text-slate-500">Status</dt>
@@ -64,7 +64,7 @@
         </dl>
     </section>
 
-    <x-button as="a" :href="route('pelatihan.index')" variant="teal" size="lg" class="mt-6 w-full">
+    <x-button as="a" :href="route('pelatihan.index')" variant="teal" size="lg" class="mt-5 w-full">
         Kembali ke Pelatihan
     </x-button>
 </div>

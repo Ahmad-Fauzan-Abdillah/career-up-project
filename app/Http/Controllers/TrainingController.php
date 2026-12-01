@@ -22,6 +22,7 @@ class TrainingController extends Controller
         $keyword = isset($validated['q']) ? trim($validated['q']) : null;
         $tab = $validated['tab'] ?? 'akan-datang';
         $category = $validated['category'] ?? null;
+        $activeSubscription = $request->user()->activeSubscription();
 
         $query = Training::query()
             ->withCount('enrollments')
@@ -45,9 +46,9 @@ class TrainingController extends Controller
         }
 
         $trainings = $query->paginate(8)->withQueryString();
-        $hasActiveSubscription = $request->user()->activeSubscription() !== null;
+        $remainingPremiumEnrollments = $activeSubscription?->remainingPremiumEnrollments();
 
-        return view('trainings.index', compact('trainings', 'keyword', 'tab', 'category', 'hasActiveSubscription'));
+        return view('trainings.index', compact('trainings', 'keyword', 'tab', 'category', 'activeSubscription', 'remainingPremiumEnrollments'));
     }
 
     /**
@@ -58,15 +59,17 @@ class TrainingController extends Controller
         abort_unless($training->status === 'terbit', 404);
 
         $user = request()->user();
-        $hasActiveSubscription = $user->activeSubscription() !== null;
+        $activeSubscription = $user->activeSubscription();
+        $hasActiveSubscription = $activeSubscription !== null;
         $isEnrolled = $user->trainingEnrollments()->where('training_id', $training->id)->exists();
         $startAt = $training->startAt();
         $endAt = $training->endAt();
         $canJoin = $isEnrolled && $startAt && $endAt
-            && now()->between($startAt->copy()->subMinutes(30), $endAt);
+            && now()->between($startAt->copy()->subMinutes(30), $endAt)
+            && ($training->category !== 'Premium' || ($activeSubscription?->isActiveDuringTraining($training) ?? false));
         $isFinished = $endAt && now()->gt($endAt);
         $isFull = $training->isFull();
 
-        return view('trainings.show', compact('training', 'hasActiveSubscription', 'isEnrolled', 'startAt', 'endAt', 'canJoin', 'isFinished', 'isFull'));
+        return view('trainings.show', compact('training', 'activeSubscription', 'hasActiveSubscription', 'isEnrolled', 'startAt', 'endAt', 'canJoin', 'isFinished', 'isFull'));
     }
 }

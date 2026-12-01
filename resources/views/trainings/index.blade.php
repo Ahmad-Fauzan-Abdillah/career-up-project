@@ -9,12 +9,27 @@
         title="Pelatihan"
         description="Pilih kelas yang sesuai dengan tujuan belajar dan jadwalmu." />
 
-    @if(session('subscription_active_until'))
-        <p role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-950">
+    @if($activeSubscription)
+        @php
+            $subscriptionPlan = $activeSubscription->plan();
+            $premiumLimit = $subscriptionPlan['premium_limit'] ?? null;
+            $remainingPremium = $remainingPremiumEnrollments;
+        @endphp
+        <p role="status" class="rounded-lg border border-emerald-100 bg-emerald-50/80 px-3 py-2 text-xs text-emerald-900">
+            {{ $subscriptionPlan['label'] ?? 'Paket Premium' }} aktif sampai {{ $activeSubscription->valid_until->locale('id')->translatedFormat('d F Y') }} -
+            @if($premiumLimit === null)
+                tanpa batas pelatihan premium
+            @else
+                sisa {{ $remainingPremium }} dari {{ $premiumLimit }} pelatihan premium
+            @endif
+        </p>
+    @elseif(session('subscription_active_until'))
+        <p role="status" class="rounded-lg border border-emerald-100 bg-emerald-50/80 px-3 py-2 text-xs text-emerald-900">
             Langganan aktif sampai {{ \Illuminate\Support\Carbon::parse(session('subscription_active_until'))->locale('id')->translatedFormat('d F Y') }}.
         </p>
     @endif
 
+    <div class="flex flex-wrap items-center justify-between gap-3">
     <nav class="flex flex-wrap gap-2" aria-label="Jenis pelatihan">
         @foreach(['akan-datang' => 'Akan datang', 'saya' => 'Pelatihan saya'] as $value => $label)
             <a href="{{ route('pelatihan.index', array_filter(['tab' => $value, 'category' => $category, 'q' => $keyword], fn ($value) => $value !== null && $value !== '')) }}"
@@ -42,6 +57,7 @@
             </a>
         @endforeach
     </nav>
+    </div>
 
     @if($keyword !== null && $keyword !== '')
         <div class="inline-flex items-center gap-2 rounded-full border border-brand-line bg-white px-3 py-1.5 text-sm text-slate-700">
@@ -51,9 +67,9 @@
     @endif
 
     @if($trainings->isNotEmpty())
-        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
             @foreach($trainings as $training)
-                <x-training-card :training="$training" />
+                <x-training-card :training="$training" layout="horizontal" />
             @endforeach
         </div>
     @else

@@ -19,7 +19,7 @@ class StoreSubscriptionRequest extends FormRequest
                 'required',
                 Rule::exists('trainings', 'id')->where('category', 'Premium'),
             ],
-            'plan_type' => ['required', 'in:bulanan,tahunan'],
+            'plan_type' => ['required', Rule::in(array_keys(config('subscription.plans', [])))],
         ];
     }
 

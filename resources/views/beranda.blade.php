@@ -106,7 +106,7 @@
         @if($popularTrainings->isNotEmpty())
             <div x-ref="trainings" role="region" aria-label="Pelatihan mendatang" tabindex="0" class="x-scroll-row">
                 @foreach($popularTrainings as $training)
-                    <div class="x-scroll-card"><x-training-card :training="$training" /></div>
+                    <div class="x-training-scroll-card"><x-training-card :training="$training" /></div>
                 @endforeach
             </div>
         @else

@@ -59,7 +59,7 @@ php artisan db:seed --class=DemoSeeder
 | Mail | `MAIL_MAILER`, `MAIL_SCHEME`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | SMTP untuk verifikasi email dan reset password. Gunakan secret SMTP dari secret manager/konfigurasi host. |
 | Session/cache | `SESSION_DRIVER`, `SESSION_LIFETIME`, `SESSION_ENCRYPT`, `SESSION_PATH`, `SESSION_DOMAIN`, `SESSION_SECURE_COOKIE`, `SESSION_HTTP_ONLY`, `SESSION_SAME_SITE`, `CACHE_STORE` | Produksi memakai cookie secure lewat HTTPS; database menjadi default session/cache. |
 | Queue/log | `QUEUE_CONNECTION`, `LOG_CHANNEL`, `LOG_LEVEL`, `LOG_DAILY_DAYS` | Queue default `database`; logging default `daily`. |
-| Pembayaran | `PAYMENT_QRIS_IMAGE`, `PAYMENT_MONTHLY_PRICE`, `PAYMENT_ANNUAL_PRICE`, `PAYMENT_UNIQUE_CODE_MIN`, `PAYMENT_UNIQUE_CODE_MAX`, `PAYMENT_INSTRUCTIONS` | Konfigurasi pembayaran manual QRIS; payment gateway belum terhubung. |
+| Pembayaran | `PAYMENT_QRIS_IMAGE`, `PAYMENT_UNIQUE_CODE_MIN`, `PAYMENT_UNIQUE_CODE_MAX`, `PAYMENT_INSTRUCTIONS` | Pembayaran manual QRIS; harga dan manfaat paket dikelola terpusat di `config/subscription.php`, payment gateway belum terhubung. |
 | File/opsional | `FILESYSTEM_DISK`, `REDIS_CLIENT`, `REDIS_HOST`, `REDIS_PASSWORD`, `REDIS_PORT`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `AWS_BUCKET`, `AWS_USE_PATH_STYLE_ENDPOINT`, `VITE_APP_NAME` | Disk default lokal; Redis dan S3 hanya diperlukan jika dipilih. Jangan menyimpan secret di variabel `VITE_*`. |
 
 ## Deploy VPS (Nginx + PHP-FPM + MySQL)

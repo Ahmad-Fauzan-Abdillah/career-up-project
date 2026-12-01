@@ -21,10 +21,10 @@ class SubscriptionFactory extends Factory
             'user_id' => \App\Models\User::factory(),
             'training_id' => \App\Models\Training::factory()->state(['category' => 'Premium', 'status' => 'terbit']),
             'plan_type' => 'bulanan',
-            'price' => 49000,
+            'price' => config('subscription.plans.bulanan.price'),
             'payment_method' => 'QRIS',
             'status' => 'pending',
-            'valid_until' => today()->addMonth(),
+            'valid_until' => today()->addMonths(config('subscription.plans.bulanan.months')),
         ];
     }
 

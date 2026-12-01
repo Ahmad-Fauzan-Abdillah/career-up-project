@@ -73,9 +73,9 @@ class SubscriptionController extends Controller
             return view('subscriptions.active', compact('activeSubscription'));
         }
 
-        abort_unless(in_array($checkout['plan_type'], ['bulanan', 'tahunan'], true), 404);
+        $plan = $this->planFor($checkout['plan_type']);
 
-        $price = $this->priceFor($checkout['plan_type']);
+        $price = (int) $plan['price'];
         [$minimumCode, $maximumCode] = $this->uniqueCodeBounds();
         $uniqueCode = $checkout['unique_code'] ?? random_int($minimumCode, $maximumCode);
         $checkout['unique_code'] = $uniqueCode;
@@ -84,7 +84,7 @@ class SubscriptionController extends Controller
 
         $amount = $price + $uniqueCode;
 
-        return view('subscriptions.payment', compact('checkout', 'training', 'price', 'uniqueCode', 'amount', 'payment'));
+        return view('subscriptions.payment', compact('checkout', 'training', 'plan', 'price', 'uniqueCode', 'amount', 'payment'));
     }
 
     public function pay(Request $request, PaymentGateway $gateway): RedirectResponse
@@ -97,7 +97,7 @@ class SubscriptionController extends Controller
 
         $training = Training::findOrFail($checkout['training_id']);
         abort_unless($training->category === 'Premium' && $training->status === 'terbit', 404);
-        abort_unless(in_array($checkout['plan_type'], ['bulanan', 'tahunan'], true), 404);
+        $plan = $this->planFor($checkout['plan_type']);
 
         $request->validate([
             'payment_proof' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
@@ -112,7 +112,7 @@ class SubscriptionController extends Controller
         }
 
         $plan = $checkout['plan_type'];
-        $price = $this->priceFor($plan);
+        $price = (int) $this->planFor($plan)['price'];
         [$minimumCode, $maximumCode] = $this->uniqueCodeBounds();
         $uniqueCode = filter_var($checkout['unique_code'] ?? null, FILTER_VALIDATE_INT);
         abort_unless(
@@ -150,13 +150,17 @@ class SubscriptionController extends Controller
     {
         Gate::authorize('view', $subscription);
         $subscription->load('training');
+        $plan = $subscription->plan();
 
-        return view('subscriptions.success', compact('subscription'));
+        return view('subscriptions.success', compact('subscription', 'plan'));
     }
 
-    private function priceFor(string $plan): int
+    private function planFor(string $key): array
     {
-        return (int) config($plan === 'bulanan' ? 'payment.monthly_price' : 'payment.annual_price');
+        $plan = config("subscription.plans.{$key}");
+        abort_unless(is_array($plan), 404);
+
+        return $plan;
     }
 
     /**

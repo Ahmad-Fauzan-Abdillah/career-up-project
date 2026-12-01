@@ -50,7 +50,7 @@
                 </button>
                 <span class="font-heading font-bold text-[#124143]">CareerUp Admin</span>
             </header>
-            <main class="mx-auto min-h-0 w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+            <main class="mx-auto min-h-0 w-full max-w-7xl px-4 py-6 pb-10 sm:px-6 lg:px-8">
                 @yield('content')
             </main>
         </div>
