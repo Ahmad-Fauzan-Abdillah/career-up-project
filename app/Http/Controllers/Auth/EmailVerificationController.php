@@ -16,7 +16,7 @@ class EmailVerificationController extends Controller
         $user = $request->user();
 
         if ($user->hasVerifiedEmail()) {
-            return redirect()->route('beranda')->with('status', 'Emailmu sudah terverifikasi.');
+            return redirect()->route('beranda')->with('status', 'Email terverifikasi');
         }
 
         $userId = (string) $user->getAuthIdentifier();
@@ -30,7 +30,7 @@ class EmailVerificationController extends Controller
         if (RateLimiter::tooManyAttempts($dailyKey, 5)) {
             return $this->throttledResponse(
                 RateLimiter::availableIn($dailyKey),
-                'Batas kirim ulang hari ini tercapai. Coba lagi dalam',
+                'Batas harian:',
             );
         }
 

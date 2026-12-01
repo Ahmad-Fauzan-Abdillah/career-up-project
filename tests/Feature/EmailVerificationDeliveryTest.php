@@ -77,7 +77,7 @@ class EmailVerificationDeliveryTest extends TestCase
 
         $this->travel(61)->seconds();
         $this->post(route('verification.send'))
-            ->assertSessionHas('error', fn (string $message): bool => str_contains($message, 'Batas kirim ulang hari ini'));
+            ->assertSessionHas('error', fn (string $message): bool => str_contains($message, 'Batas harian'));
 
         Notification::assertSentTo($user, VerifyEmail::class);
         Notification::assertCount(5);

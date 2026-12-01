@@ -59,6 +59,6 @@ class ApplicationHistoryController extends Controller
         Gate::authorize('cancel', $application);
         $application->update(['status' => 'Dibatalkan']);
 
-        return redirect()->route('riwayat.show', $application)->with('status', 'Lamaran berhasil dibatalkan.');
+        return redirect()->route('riwayat.show', $application)->with('status', 'Lamaran dibatalkan');
     }
 }

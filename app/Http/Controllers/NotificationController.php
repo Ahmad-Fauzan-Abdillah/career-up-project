@@ -36,7 +36,7 @@ class NotificationController extends Controller
             ->update(['is_read' => true]);
 
         return redirect()->route('notifikasi.index')
-            ->with('status', 'Semua notifikasi telah ditandai dibaca.');
+            ->with('status', 'Semua notifikasi ditandai dibaca');
     }
 
     public function markRead(UserNotification $notification): RedirectResponse
@@ -49,14 +49,14 @@ class NotificationController extends Controller
 
         $url = $notification->url;
         if (is_string($url) && str_starts_with($url, '/') && ! str_starts_with($url, '//')) {
-            return redirect($url);
+            return redirect($url)->with('status', 'Notifikasi ditandai dibaca');
         }
         if (is_string($url)
             && in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true)
             && parse_url($url, PHP_URL_HOST) === request()->getHost()) {
-            return redirect($url);
+            return redirect($url)->with('status', 'Notifikasi ditandai dibaca');
         }
 
-        return redirect()->route('notifikasi.index');
+        return redirect()->route('notifikasi.index')->with('status', 'Notifikasi ditandai dibaca');
     }
 }

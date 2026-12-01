@@ -35,7 +35,6 @@
                 <div>
                     <h3 class="font-semibold text-[#124143]">Notifikasi</h3>
                     <p class="mt-1 text-sm text-slate-500">Atur notifikasi CareerUp untuk akunmu</p>
-                    <p id="notification-error" class="mt-2 hidden text-sm text-rose-600" role="alert"></p>
                 </div>
                 <label class="inline-flex shrink-0 cursor-pointer items-center gap-3">
                     <span id="notification-label" class="text-sm font-semibold text-slate-600">{{ $user->is_notification_active ? 'Aktif' : 'Nonaktif' }}</span>
@@ -82,13 +81,11 @@
     document.addEventListener('DOMContentLoaded', () => {
         const toggle = document.getElementById('notification-toggle');
         const label = document.getElementById('notification-label');
-        const error = document.getElementById('notification-error');
         const csrf = document.querySelector('meta[name="csrf-token"]').content;
 
         toggle.addEventListener('change', async () => {
             const requestedValue = toggle.checked;
             toggle.disabled = true;
-            error.classList.add('hidden');
 
             try {
                 const response = await fetch(@json(route('pengaturan.notifikasi.update')), {
@@ -102,16 +99,23 @@
                 });
 
                 if (!response.ok) {
-                    throw new Error('Preferensi notifikasi gagal disimpan. Silakan coba kembali.');
+                    throw new Error('Preferensi gagal disimpan');
                 }
 
                 const result = await response.json();
                 toggle.checked = result.is_notification_active;
                 label.textContent = result.is_notification_active ? 'Aktif' : 'Nonaktif';
-            } catch (requestError) {
+                window.dispatchEvent(new CustomEvent('careerup-toast', {
+                    detail: { type: 'success', message: 'Preferensi disimpan' },
+                }));
+            } catch {
                 toggle.checked = !requestedValue;
-                error.textContent = requestError.message || 'Terjadi kesalahan saat menyimpan preferensi.';
-                error.classList.remove('hidden');
+                window.dispatchEvent(new CustomEvent('careerup-toast', {
+                    detail: {
+                        type: 'error',
+                        message: 'Preferensi gagal disimpan',
+                    },
+                }));
             } finally {
                 toggle.disabled = false;
             }

@@ -65,7 +65,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
         $request->fulfill();
 
-        return redirect()->route('beranda')->with('status', 'Email berhasil diverifikasi.');
+        return redirect()->route('beranda')->with('status', 'Email terverifikasi');
     })->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
     Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])
         ->name('verification.send');

@@ -18,6 +18,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="h-full bg-[#0d2f31] font-sans text-slate-100 antialiased selection:bg-[#F4A261] selection:text-white">
+    <x-toast />
     <div class="min-h-full flex flex-col justify-center py-6 sm:py-12 px-4 sm:px-6 lg:px-8">
         <div class="mx-auto w-full max-w-4xl">
             <div class="flex h-[min(42rem,calc(100dvh-7rem))] flex-col overflow-hidden rounded-2xl bg-[#124143] shadow-2xl ring-1 ring-white/10 md:flex-row">

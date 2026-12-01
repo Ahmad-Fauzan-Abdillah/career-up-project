@@ -71,7 +71,7 @@ class ApplicationController extends Controller
         }
 
         return redirect()->route('riwayat.show', $application)
-            ->with('success', 'Lamaran berhasil dikirim.');
+            ->with('success', 'Lamaran terkirim');
     }
 
     public function downloadCv(Application $application)

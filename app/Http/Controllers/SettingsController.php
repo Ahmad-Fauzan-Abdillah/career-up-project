@@ -34,7 +34,7 @@ class SettingsController extends Controller
         ]);
 
         return redirect()->route('pengaturan.index')
-            ->with('status', 'Kata sandi berhasil diperbarui.');
+            ->with('status', 'Kata sandi diperbarui');
     }
 
     public function verificationNotice(Request $request): View|RedirectResponse

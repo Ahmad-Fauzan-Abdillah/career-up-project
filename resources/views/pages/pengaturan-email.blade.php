@@ -29,17 +29,9 @@
                     Belum terverifikasi
                 </span>
                 <h2 class="mt-3 font-heading text-2xl font-bold text-brand-teal">Cek email kamu</h2>
-                @if(session('verification_email_sent'))
-                    <p class="mt-2 text-sm text-slate-600">
-                        Kami telah mengirim link verifikasi ke
-                        <strong class="font-semibold text-[#124143]">{{ $maskedEmail }}</strong>.
-                        Klik tautan tersebut untuk mengaktifkan akunmu.
-                    </p>
-                @else
-                    <p class="mt-2 text-sm text-slate-600">
-                        Verifikasi email untuk mengaktifkan akunmu dan menerima pemberitahuan penting.
-                    </p>
-                @endif
+                <p class="mt-2 text-sm text-slate-600">
+                    Verifikasi email untuk mengaktifkan akunmu dan menerima pemberitahuan penting.
+                </p>
 
                 <div class="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row"
                      x-data="resendCooldown({{ (int) session('verification_cooldown', 0) }}, '{{ $user->id }}')">

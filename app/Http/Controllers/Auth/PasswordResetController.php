@@ -27,7 +27,7 @@ class PasswordResetController extends Controller
             throw ValidationException::withMessages(['email' => __($status)]);
         }
 
-        return back()->with('status', __($status));
+        return back()->with('status', 'Link reset kata sandi dikirim');
     }
 
     public function resetForm(Request $request, string $token): View
@@ -55,6 +55,6 @@ class PasswordResetController extends Controller
             throw ValidationException::withMessages(['email' => __($status)]);
         }
 
-        return redirect()->route('login')->with('status', __($status));
+        return redirect()->route('login')->with('status', 'Kata sandi diperbarui');
     }
 }

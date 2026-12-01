@@ -30,7 +30,7 @@ class TrainingAccessController extends Controller
             $user->trainingEnrollments()->create(['training_id' => $lockedTraining->id]);
         });
 
-        return redirect()->route('pelatihan.show', $training)->with('status', 'Kamu berhasil mendaftar pelatihan.');
+        return redirect()->route('pelatihan.show', $training)->with('status', 'Pendaftaran pelatihan berhasil');
     }
 
     public function zoom(Training $training): RedirectResponse

@@ -101,7 +101,7 @@ class ProfileController extends Controller
         }
 
         return redirect()->route('profil.index')
-            ->with('status', 'Perubahan profil berhasil disimpan.');
+            ->with('status', 'Profil disimpan');
     }
 
     public function reverseLocation(Request $request): JsonResponse

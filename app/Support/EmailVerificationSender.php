@@ -8,7 +8,7 @@ use Throwable;
 
 class EmailVerificationSender
 {
-    public const FAILURE_MESSAGE = 'Email gagal dikirim. Coba lagi beberapa saat lagi.';
+    public const FAILURE_MESSAGE = 'Email gagal dikirim. Coba lagi nanti.';
 
     public function send(User $user): bool
     {

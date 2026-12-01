@@ -12,8 +12,6 @@
         <h1 class="font-heading text-3xl font-bold text-white tracking-tight">Masuk</h1>
         <p class="mt-1 text-sm text-[#F5F3EE]/80">Silakan masuk untuk melanjutkan</p>
     </div>
-    @if(session('status'))<p role="status" class="mb-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{{ session('status') }}</p>@endif
-
     <!-- Role Tab Selector -->
     <div class="mb-6">
         <label class="block text-xs font-semibold uppercase tracking-wider text-[#F5F3EE]/70 mb-2">

@@ -4,27 +4,63 @@
     'label' => 'Hapus',
     'message' => 'Tindakan ini tidak dapat dibatalkan.',
     'variant' => 'danger',
+    'title' => null,
+    'confirmLabel' => null,
+    'cancelLabel' => 'Kembali',
+    'position' => 'top-right',
 ])
 
-<form method="POST" action="{{ $action }}" x-data>
+@php
+    $uid = 'cf-'.uniqid();
+    $dialogTitle = $title ?? $label.'?';
+    $confirmText = $confirmLabel ?? $label;
+
+    // top-right: kanan atas, tepat di bawah topbar. center: tengah layar.
+    $positionClass = $position === 'center'
+        ? 'm-auto'
+        : 'fixed m-0 left-auto bottom-auto right-4 top-[calc(var(--topbar-h,4rem)_+_0.75rem)]';
+
+    $confirmClass = $variant === 'danger'
+        ? 'bg-rose-700 text-white hover:bg-rose-800 focus-visible:outline-rose-700'
+        : 'bg-brand-teal text-white hover:bg-brand-teal-dark focus-visible:outline-brand-teal';
+@endphp
+
+<form method="POST" action="{{ $action }}"
+      x-data="{ submitting: false }"
+      @submit="submitting = true"
+      @pageshow.window="submitting = false">
     @csrf
     @if(strtoupper($method) !== 'POST')
         @method($method)
     @endif
-    <button type="button" class="rounded-lg px-3 py-2 text-sm font-semibold transition hover:underline {{ $variant === 'danger' ? 'text-rose-800' : 'text-brand-teal' }}" @click="$refs.confirm.showModal()">
+
+    <button type="button"
+            class="rounded-lg px-3 py-2 text-sm font-semibold transition hover:underline {{ $variant === 'danger' ? 'text-rose-800' : 'text-brand-teal' }}"
+            @click="$refs.confirm.showModal(); document.body.classList.add('overflow-hidden')">
         {{ $slot->isEmpty() ? $label : $slot }}
     </button>
+
     <dialog
         x-ref="confirm"
-        @click.self="$event.target.close()"
-        @keydown.escape.window="$refs.confirm.close()"
-        class="w-[calc(100%-2rem)] max-w-md rounded-panel border border-brand-line bg-white p-0 text-slate-800 shadow-float backdrop:bg-slate-950/50">
-        <div class="p-6">
-            <h2 class="font-heading text-xl font-bold text-brand-teal">{{ $label }}?</h2>
-            <p class="mt-2 text-sm leading-6 text-slate-600">{{ $message }}</p>
-            <div class="mt-6 flex justify-end gap-3">
-                <x-button type="button" variant="secondary" @click="$refs.confirm.close()">Batal</x-button>
-                <x-button type="submit" :variant="$variant">{{ $label }}</x-button>
+        aria-labelledby="{{ $uid }}-title"
+        aria-describedby="{{ $uid }}-desc"
+        @click.self="$refs.confirm.close()"
+        @close="document.body.classList.remove('overflow-hidden')"
+        class="{{ $positionClass }} w-[calc(100%-2rem)] max-w-xs rounded-xl border border-brand-line bg-white p-0 text-slate-800 shadow-float backdrop:bg-slate-950/20">
+        <div class="p-4">
+            <h2 id="{{ $uid }}-title" class="font-heading text-[15px] font-bold leading-6 text-brand-teal">{{ $dialogTitle }}</h2>
+            <p id="{{ $uid }}-desc" class="mt-1 text-sm leading-5 text-slate-600">{{ $message }}</p>
+            <div class="mt-4 flex justify-end gap-2">
+                <button type="button" autofocus
+                        @click="$refs.confirm.close()"
+                        class="inline-flex h-9 items-center rounded-lg border border-brand-line bg-white px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-teal">
+                    {{ $cancelLabel }}
+                </button>
+                <button type="submit"
+                        :disabled="submitting"
+                        class="inline-flex h-9 items-center rounded-lg px-3 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 {{ $confirmClass }}">
+                    {{ $confirmText }}
+                </button>
             </div>
         </div>
     </dialog>

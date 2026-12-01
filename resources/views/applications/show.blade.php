@@ -207,7 +207,13 @@
                     <h2 class="font-heading text-base font-bold text-brand-teal">Langkah berikutnya</h2>
                     <p class="mt-2 text-sm leading-6 text-slate-600">{{ $statusView['nextMessage'] }}</p>
                     @if(in_array($application->status, ['Ditolak', 'Dibatalkan'], true))
-                        <x-button as="a" :href="route('cari.index')" variant="primary" class="mt-4 w-full">
+                        @php
+                            $listingType = $application->jobListing?->type;
+                            $otherUrl = $listingType === 'magang'
+                                ? url('/magang')
+                                : ($listingType === 'lowongan' ? url('/lowongan') : url('/beranda'));
+                        @endphp
+                        <x-button as="a" :href="$otherUrl" variant="primary" class="mt-4 w-full">
                             Cari peluang lain
                         </x-button>
                     @endif
