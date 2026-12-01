@@ -10,61 +10,109 @@
         description="Pantau perkembangan lamaran pekerjaan dan magang yang telah kamu kirim."
     />
 
+    @php
+        $filters = [
+            ['value' => null, 'label' => 'Semua', 'count' => $statusCounts['all']],
+            ['value' => 'Diproses', 'label' => 'Diproses', 'count' => $statusCounts['Diproses']],
+            ['value' => 'Diterima', 'label' => 'Diterima', 'count' => $statusCounts['Diterima']],
+            ['value' => 'Ditolak', 'label' => 'Ditolak', 'count' => $statusCounts['Ditolak']],
+            ['value' => 'Dibatalkan', 'label' => 'Dibatalkan', 'count' => $statusCounts['Dibatalkan']],
+        ];
+    @endphp
+
     <nav class="flex flex-wrap gap-2" aria-label="Filter status lamaran">
-        @foreach(['' => 'Semua', 'Diproses' => 'Diproses', 'Diterima' => 'Diterima', 'Ditolak' => 'Ditolak', 'Dibatalkan' => 'Dibatalkan'] as $value => $label)
-            <a href="{{ route('riwayat.index', $value === '' ? [] : ['status' => $value]) }}"
+        @foreach($filters as $filter)
+            @php($isSelected = $status === $filter['value'])
+            <a href="{{ route('riwayat.index', $filter['value'] === null ? [] : ['status' => $filter['value']]) }}"
                @class([
                     'rounded-full border px-4 py-2 text-sm font-semibold transition',
-                    'border-brand-teal bg-brand-teal text-white' => $status === ($value === '' ? null : $value),
-                    'border-slate-300 bg-white text-slate-700 hover:border-brand-teal hover:text-brand-teal' => $status !== ($value === '' ? null : $value),
+                    'border-brand-teal bg-brand-teal text-white' => $isSelected,
+                    'border-slate-300 bg-white text-slate-700 hover:border-brand-teal hover:text-brand-teal' => ! $isSelected,
                ])
-               @if($status === ($value === '' ? null : $value)) aria-current="page" @endif>
-                {{ $label }}
+               @if($isSelected) aria-current="page" @endif>
+                {{ $filter['label'] }} ({{ $filter['count'] }})
             </a>
         @endforeach
     </nav>
 
     @if($applications->isNotEmpty())
-        <ol class="relative space-y-4 before:absolute before:bottom-5 before:left-[1.7rem] before:top-5 before:w-px before:bg-slate-200">
+        <div class="space-y-4">
             @foreach($applications as $application)
                 @php
-                    $statusVariant = match($application->status) {
-                        'Diterima' => 'success',
-                        'Diproses' => 'warning',
-                        default => 'danger',
+                    $cardState = match($application->status) {
+                        'Diterima' => [
+                            'strip' => 'bg-emerald-500',
+                            'badge' => 'success',
+                            'segments' => ['bg-emerald-500', 'bg-emerald-500', 'bg-emerald-500'],
+                            'labels' => ['Terkirim', 'Diproses', 'Diterima'],
+                        ],
+                        'Ditolak' => [
+                            'strip' => 'bg-rose-500',
+                            'badge' => 'danger',
+                            'segments' => ['bg-emerald-500', 'bg-emerald-500', 'bg-rose-500'],
+                            'labels' => ['Terkirim', 'Diproses', 'Ditolak'],
+                        ],
+                        'Dibatalkan' => [
+                            'strip' => 'bg-slate-400',
+                            'badge' => 'default',
+                            'segments' => ['bg-slate-400', 'bg-slate-200', 'bg-slate-200'],
+                            'labels' => ['Terkirim', 'Diproses', 'Dibatalkan'],
+                        ],
+                        default => [
+                            'strip' => 'bg-amber-500',
+                            'badge' => 'warning',
+                            'segments' => ['bg-emerald-500', 'bg-amber-500', 'bg-slate-200'],
+                            'labels' => ['Terkirim', 'Diproses', 'Hasil'],
+                        ],
                     };
+                    $jobListing = $application->jobListing;
+                    $sentAt = $application->created_at->locale('id');
                 @endphp
-                <li class="relative pl-14">
-                    <span class="absolute left-4 top-6 flex h-4 w-4 items-center justify-center rounded-full border-4 border-brand-cream bg-brand-teal" aria-hidden="true"></span>
-                    <article class="cu-card p-5 sm:p-6">
-                        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                            <div class="flex min-w-0 items-center gap-4">
+                <x-card padding="p-0" class="relative overflow-hidden">
+                    <span class="absolute inset-y-0 left-0 w-1 {{ $cardState['strip'] }}" aria-hidden="true"></span>
+                    <div class="space-y-5 p-4 pl-6 sm:p-5 sm:pl-7">
+                        <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+                            <div class="flex min-w-0 items-center gap-3">
                                 <div class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-100 bg-brand-cream text-sm font-bold text-brand-teal">
-                                    @if($application->jobListing->company_logo)
-                                        <img src="{{ asset('storage/'.$application->jobListing->company_logo) }}" alt="Logo {{ $application->jobListing->company_name }}" class="h-full w-full object-contain">
+                                    @if($jobListing->company_logo)
+                                        <img src="{{ asset('storage/'.$jobListing->company_logo) }}" alt="Logo {{ $jobListing->company_name }}" class="h-full w-full object-contain">
                                     @else
-                                        {{ \Illuminate\Support\Str::of($application->jobListing->company_name)->explode(' ')->filter()->take(2)->map(fn ($part) => mb_substr($part, 0, 1))->implode('') }}
+                                        {{ \Illuminate\Support\Str::of($jobListing->company_name)->explode(' ')->filter()->take(2)->map(fn ($part) => mb_substr($part, 0, 1))->implode('') }}
                                     @endif
                                 </div>
                                 <div class="min-w-0">
-                                    <h2 class="truncate font-heading text-lg font-bold text-brand-teal">{{ $application->jobListing->title }}</h2>
-                                    <p class="mt-1 text-sm text-slate-600">{{ $application->jobListing->company_name }}</p>
-                                    <time class="mt-1 block text-xs text-slate-500" datetime="{{ $application->created_at->toIso8601String() }}">
-                                        Dikirim {{ $application->created_at->locale('id')->diffForHumans() }}
-                                    </time>
+                                    <h2 class="font-heading text-lg font-bold text-brand-teal">{{ $jobListing->title }}</h2>
+                                    <p class="mt-1 text-sm text-slate-600">
+                                        {{ $jobListing->company_name }} · {{ $jobListing->location ?: 'Lokasi tidak dicantumkan' }} · {{ $jobListing->type === 'magang' ? 'Magang' : 'Lowongan' }}
+                                    </p>
                                 </div>
                             </div>
-                            <div class="flex items-center justify-between gap-3 border-t border-slate-100 pt-4 sm:justify-end sm:border-0 sm:pt-0">
-                                <x-badge :variant="$statusVariant" size="lg">{{ $application->status }}</x-badge>
+                            <div class="flex items-center justify-between gap-3 md:justify-end">
+                                <x-badge :variant="$cardState['badge']" size="sm">{{ $application->status }}</x-badge>
                                 <x-button as="a" :href="route('riwayat.show', $application)" variant="secondary" size="sm">Detail</x-button>
                             </div>
                         </div>
-                    </article>
-                </li>
+
+                        <div class="grid grid-cols-3 gap-3" aria-label="Tahapan lamaran">
+                            @foreach($cardState['segments'] as $index => $segmentClass)
+                                <div class="min-w-0">
+                                    <span class="block h-1.5 rounded-full {{ $segmentClass }}"></span>
+                                    <span class="mt-1 block truncate text-[11px] font-medium text-slate-600">{{ $cardState['labels'][$index] }}</span>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <p class="text-xs text-slate-500">
+                            Dikirim {{ $sentAt->translatedFormat('d F Y, H:i') }}
+                            <span aria-hidden="true">·</span>
+                            {{ $sentAt->diffForHumans() }}
+                        </p>
+                    </div>
+                </x-card>
             @endforeach
-        </ol>
+        </div>
     @else
-        <x-empty-state variant="compact" icon="history" title="Belum ada riwayat pendaftaran" description="Cari peluang yang sesuai dan kirim lamaran pertamamu.">
+        <x-empty-state variant="compact" icon="briefcase" title="Belum ada lamaran" description="Cari peluang yang sesuai dan kirim lamaran pertamamu.">
             <x-slot:action>
                 <x-button as="a" :href="route('lowongan.index')" variant="primary">Cari lowongan</x-button>
             </x-slot:action>

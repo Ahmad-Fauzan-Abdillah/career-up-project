@@ -16,6 +16,13 @@ class ApplicationHistoryController extends Controller
             'status' => ['nullable', 'in:Diproses,Diterima,Ditolak,Dibatalkan'],
         ]);
 
+        $statusTotals = $request->user()
+            ->applications()
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status')
+            ->map(fn ($total) => (int) $total);
+
         $applications = $request->user()
             ->applications()
             ->with('jobListing')
@@ -29,6 +36,13 @@ class ApplicationHistoryController extends Controller
         return view('pages.riwayat', [
             'applications' => $applications,
             'status' => $validated['status'] ?? null,
+            'statusCounts' => [
+                'all' => $statusTotals->sum(),
+                'Diproses' => $statusTotals->get('Diproses', 0),
+                'Diterima' => $statusTotals->get('Diterima', 0),
+                'Ditolak' => $statusTotals->get('Ditolak', 0),
+                'Dibatalkan' => $statusTotals->get('Dibatalkan', 0),
+            ],
         ]);
     }
 
