@@ -22,7 +22,9 @@
 
     <nav class="flex flex-wrap gap-2" aria-label="Filter status lamaran">
         @foreach($filters as $filter)
-            @php($isSelected = $status === $filter['value'])
+            @php
+                $isSelected = $status === $filter['value'];
+            @endphp
             <a href="{{ route('riwayat.index', $filter['value'] === null ? [] : ['status' => $filter['value']]) }}"
                @class([
                     'rounded-full border px-4 py-2 text-sm font-semibold transition',
