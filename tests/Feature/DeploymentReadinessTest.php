@@ -42,7 +42,7 @@ class DeploymentReadinessTest extends TestCase
         $this->post('/register', [])->assertStatus(429);
     }
 
-    public function test_robots_and_sitemap_include_only_published_records(): void
+    public function test_sitemap_includes_only_public_pages(): void
     {
         $publishedJob = JobListing::factory()->create([
             'type' => 'lowongan',
@@ -65,10 +65,10 @@ class DeploymentReadinessTest extends TestCase
         $this->get('/sitemap.xml')
             ->assertOk()
             ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
-            ->assertSee(route('lowongan.show', $publishedJob->slug), false)
-            ->assertSee(route('magang.show', $publishedInternship->slug), false)
-            ->assertSee(route('pelatihan.show', $publishedTraining->slug), false)
-            ->assertDontSee('draft');
+            ->assertSee(route('landing'), false)
+            ->assertDontSee(route('lowongan.show', $publishedJob->slug), false)
+            ->assertDontSee(route('magang.show', $publishedInternship->slug), false)
+            ->assertDontSee(route('pelatihan.show', $publishedTraining->slug), false);
     }
 
     public function test_forbidden_error_page_uses_careerup_layout(): void

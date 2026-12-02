@@ -38,10 +38,6 @@ Route::get('/', [LandingController::class, 'index'])->name('landing');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 
-// Public Detail Routes (Dapat dibuka oleh guest maupun auth user)
-Route::get('/lowongan/{job}', [JobListingController::class, 'showLowongan'])->name('lowongan.show');
-Route::get('/magang/{job}', [JobListingController::class, 'showMagang'])->name('magang.show');
-
 // Guest Authentication Routes
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
@@ -65,7 +61,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
         $request->fulfill();
 
-        return redirect()->route('beranda')->with('status', 'Email terverifikasi');
+        return redirect()->intended(route('beranda'))->with('status', 'Email terverifikasi');
     })->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
     Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])
         ->name('verification.send');
@@ -89,6 +85,8 @@ Route::middleware('auth')->group(function () {
         // Lowongan, Magang & Pelatihan Listing
         Route::get('/lowongan', [JobListingController::class, 'indexLowongan'])->name('lowongan.index');
         Route::get('/magang', [JobListingController::class, 'indexMagang'])->name('magang.index');
+        Route::get('/lowongan/{job}', [JobListingController::class, 'showLowongan'])->name('lowongan.show');
+        Route::get('/magang/{job}', [JobListingController::class, 'showMagang'])->name('magang.show');
         Route::get('/pelatihan', [TrainingController::class, 'index'])->name('pelatihan.index');
         Route::get('/pelatihan/{training}', [TrainingController::class, 'show'])->name('pelatihan.show');
         Route::post('/pelatihan/{training}/join', [TrainingAccessController::class, 'join'])->name('pelatihan.join');

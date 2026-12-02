@@ -9,12 +9,31 @@ use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\URL;
 use Mockery\MockInterface;
 use Tests\TestCase;
 
 class EmailVerificationDeliveryTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_email_verification_returns_to_the_saved_intended_page(): void
+    {
+        $user = User::factory()->unverified()->create();
+        $target = route('lowongan.show', 'tujuan-tersimpan');
+        $verificationUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(30),
+            ['id' => $user->getKey(), 'hash' => sha1($user->getEmailForVerification())],
+        );
+
+        $this->actingAs($user)
+            ->withSession(['url.intended' => $target])
+            ->get($verificationUrl)
+            ->assertRedirect($target);
+
+        $this->assertTrue($user->fresh()->hasVerifiedEmail());
+    }
 
     public function test_registration_sends_exactly_one_verification_to_the_users_own_email(): void
     {

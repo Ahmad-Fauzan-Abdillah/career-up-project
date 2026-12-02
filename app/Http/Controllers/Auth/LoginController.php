@@ -58,7 +58,16 @@ class LoginController extends Controller
         $request->session()->regenerate();
 
         if ($user->isAdmin()) {
-            return redirect()->intended(route('admin.dashboard'));
+            $intendedUrl = $request->session()->get('url.intended');
+            $intendedPath = is_string($intendedUrl) ? parse_url($intendedUrl, PHP_URL_PATH) : null;
+
+            if ($intendedPath === '/admin' || (is_string($intendedPath) && str_starts_with($intendedPath, '/admin/'))) {
+                return redirect()->intended(route('admin.dashboard'));
+            }
+
+            $request->session()->forget('url.intended');
+
+            return redirect()->route('admin.dashboard');
         }
 
         return redirect()->intended(route('beranda'));

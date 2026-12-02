@@ -66,17 +66,36 @@ class LandingAndBerandaTest extends TestCase
             ->assertSee('Keluar');
     }
 
-    public function test_published_job_details_are_public_and_use_slug(): void
+    public function test_job_details_require_login_and_use_slug(): void
     {
         $job = JobListing::factory()->published()->create(['title' => 'Detail Posisi Terbit']);
         $draft = JobListing::factory()->create(['title' => 'Detail Posisi Draft']);
+        $internship = JobListing::factory()->internship()->published()->create();
+
+        $this->get(route('lowongan.show', $job))
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('url.intended', route('lowongan.show', $job));
+
+        $this->get(route('magang.show', $internship))
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('url.intended', route('magang.show', $internship));
+
+        $this->get(route('lowongan.show', $draft))
+            ->assertRedirect(route('login'));
+    }
+
+    public function test_authenticated_user_can_view_published_job_details_and_closed_job_state(): void
+    {
+        $job = JobListing::factory()->published()->create(['title' => 'Detail Posisi Terbit']);
         $internship = JobListing::factory()->internship()->published()->create();
         $expiredJob = JobListing::factory()->published()->create([
             'title' => 'Posisi Kedaluwarsa',
             'deadline' => today()->subDay(),
         ]);
+        $user = User::factory()->create();
 
-        $this->get(route('lowongan.show', $job))
+        $this->actingAs($user)
+            ->get(route('lowongan.show', $job))
             ->assertOk()
             ->assertSee($job->title)
             ->assertSee('aria-label="Breadcrumb"', false)
@@ -87,10 +106,7 @@ class LandingAndBerandaTest extends TestCase
             ->assertSee($internship->title)
             ->assertDontSee('Lamar Sekarang');
 
-        $this->get(route('lowongan.show', $draft))->assertNotFound();
-
-        $this->actingAs(User::factory()->create())
-            ->get(route('lowongan.show', $expiredJob))
+        $this->get(route('lowongan.show', $expiredJob))
             ->assertOk()
             ->assertSee('Ditutup')
             ->assertDontSee('Lamar Sekarang');

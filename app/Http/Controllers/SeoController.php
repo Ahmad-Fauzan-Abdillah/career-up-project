@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\JobListing;
-use App\Models\Training;
 use Illuminate\Http\Response;
 
 class SeoController extends Controller
@@ -19,13 +17,8 @@ class SeoController extends Controller
 
     public function sitemap(): Response
     {
-        $jobs = JobListing::published()
-            ->where(static fn ($query) => $query->whereNull('deadline')->orWhereDate('deadline', '>=', today()))
-            ->get(['slug', 'type', 'updated_at']);
-        $trainings = Training::published()->get(['slug', 'updated_at']);
-
         return response()
-            ->view('seo.sitemap', compact('jobs', 'trainings'))
+            ->view('seo.sitemap')
             ->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 }

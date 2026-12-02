@@ -49,7 +49,7 @@ class RegisterController extends Controller
         $request->session()->regenerate();
 
         $sent = $user->verificationEmailWasSent();
-        $redirect = redirect()->route('verification.notice')
+        $redirect = redirect()->intended(route('verification.notice'))
             ->with('verification_email_sent', $sent);
 
         if ($sent) {

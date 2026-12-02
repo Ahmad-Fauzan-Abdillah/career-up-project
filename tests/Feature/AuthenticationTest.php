@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\JobListing;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
@@ -100,6 +101,61 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect(route('beranda'));
     }
 
+    public function test_pengguna_is_redirected_to_intended_job_detail_after_login(): void
+    {
+        $job = JobListing::factory()->published()->create();
+        $user = User::factory()->create([
+            'email' => 'job-target@example.com',
+            'password' => 'Password123!',
+        ]);
+        $target = route('lowongan.show', $job);
+
+        $this->get($target)->assertRedirect(route('login'));
+
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'Password123!',
+            'role' => 'pengguna',
+        ])->assertRedirect($target);
+    }
+
+    public function test_admin_is_redirected_to_admin_dashboard_from_user_detail_target(): void
+    {
+        $internship = JobListing::factory()->internship()->published()->create();
+        $admin = User::factory()->create([
+            'email' => 'admin-target@example.com',
+            'password' => 'AdminPass123!',
+            'role' => 'admin',
+        ]);
+
+        $this->get(route('magang.show', $internship))
+            ->assertRedirect(route('login'));
+
+        $this->post('/login', [
+            'email' => $admin->email,
+            'password' => 'AdminPass123!',
+            'role' => 'admin',
+        ])->assertRedirect(route('admin.dashboard'));
+    }
+
+    public function test_registration_preserves_intended_detail_target(): void
+    {
+        $internship = JobListing::factory()->internship()->published()->create();
+        $target = route('magang.show', $internship);
+
+        $this->get($target)->assertRedirect(route('login'));
+        $this->get(route('register'))->assertOk();
+
+        $this->post('/register', [
+            'name' => 'Pendaftar Target',
+            'email' => 'target@example.com',
+            'password' => 'Rahasia123!',
+            'role' => 'pengguna',
+        ])->assertRedirect($target);
+
+        $this->assertAuthenticated();
+    }
+
     public function test_admin_can_login_and_is_redirected_to_admin_dashboard(): void
     {
         $admin = User::factory()->create([
@@ -117,6 +173,23 @@ class AuthenticationTest extends TestCase
 
         $this->assertAuthenticatedAs($admin);
         $response->assertRedirect(route('admin.dashboard'));
+    }
+
+    public function test_admin_can_return_to_intended_admin_page(): void
+    {
+        $admin = User::factory()->create([
+            'email' => 'admin-intended@example.com',
+            'password' => 'AdminPass123!',
+            'role' => 'admin',
+        ]);
+
+        $this->get(route('admin.dashboard'))->assertRedirect(route('login'));
+
+        $this->post('/login', [
+            'email' => $admin->email,
+            'password' => 'AdminPass123!',
+            'role' => 'admin',
+        ])->assertRedirect(route('admin.dashboard'));
     }
 
     public function test_login_fails_if_role_tab_does_not_match(): void
