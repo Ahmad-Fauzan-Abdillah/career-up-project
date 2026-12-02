@@ -43,7 +43,7 @@
             <p class="mt-1 truncate text-sm font-medium text-slate-700">{{ $job->company_name }}</p>
         </div>
         @if($job->is_featured)
-            <x-badge variant="peach-subtle" size="sm">Pilihan</x-badge>
+            <x-badge variant="teal-light" size="sm">Pilihan</x-badge>
         @endif
     </div>
 

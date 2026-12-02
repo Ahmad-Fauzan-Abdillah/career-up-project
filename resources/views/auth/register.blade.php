@@ -1,6 +1,8 @@
 @extends('layouts.auth')
 
 @section('title', 'Daftar')
+@section('visual_image', asset('images/auth-register.jpg'))
+@section('visual_alt', 'Seseorang sedang mempersiapkan diri untuk memulai perjalanan karier')
 
 @section('content')
 <div x-data="{

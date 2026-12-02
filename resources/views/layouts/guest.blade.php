@@ -12,7 +12,7 @@
     <meta property="og:description" content="@yield('og_description', 'Temukan lowongan, magang, dan pelatihan untuk mengembangkan karier bersama CareerUp.')">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:image" content="{{ asset('images/logo.png') }}">
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
 
     @include('components.font-preload')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -24,8 +24,8 @@
         <div class="x-container">
             <div class="flex items-center justify-between h-16">
                 <!-- Logo CareerUp -->
-                <a href="{{ route('landing') }}" class="font-heading text-2xl font-bold tracking-tight text-white">
-                    CareerUp
+                <a href="{{ route('landing') }}" aria-label="CareerUp - Beranda">
+                    <x-logo variant="light" size="sm" />
                 </a>
 
                 <!-- Desktop Navigation Links (Anchor smooth scroll) -->
@@ -113,7 +113,9 @@
         <div class="x-container">
             <div class="mb-6 grid gap-6 sm:grid-cols-3">
                 <div class="space-y-3">
-                    <a href="{{ route('landing') }}" class="font-heading text-xl font-bold text-white">CareerUp</a>
+                    <a href="{{ route('landing') }}" aria-label="CareerUp - Beranda">
+                        <x-logo variant="light" size="sm" />
+                    </a>
                     <p class="max-w-sm text-sm leading-6 text-slate-300">
                         Ruang untuk menemukan peluang karier, mengembangkan keterampilan, dan mengambil langkah berikutnya.
                     </p>

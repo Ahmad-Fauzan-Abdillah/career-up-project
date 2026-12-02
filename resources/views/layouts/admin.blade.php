@@ -12,7 +12,7 @@
     <meta property="og:description" content="@yield('og_description', 'Panel manajemen CareerUp.')">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:image" content="{{ asset('images/logo.png') }}">
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
     @include('components.font-preload')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -32,7 +32,7 @@
             <div class="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
                 <div class="mb-8 flex min-w-0 items-center justify-between gap-2 px-2">
                     <a href="{{ route('admin.dashboard') }}" aria-label="CareerUp Beranda admin" class="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-                        <span class="min-w-0 shrink"><x-logo variant="light" size="sm" /></span>
+                        <span class="min-w-0 shrink"><x-logo variant="admin" size="sm" /></span>
                         <span class="min-w-0 rounded-md bg-white/10 px-1.5 py-1 text-center text-[11px] font-semibold leading-tight text-slate-100">Admin</span>
                     </a>
                     <button

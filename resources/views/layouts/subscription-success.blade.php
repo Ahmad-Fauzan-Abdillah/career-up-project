@@ -12,7 +12,7 @@
     <meta property="og:description" content="@yield('og_description', 'Status langganan CareerUp.')">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:image" content="{{ asset('images/logo.png') }}">
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
     @include('components.font-preload')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

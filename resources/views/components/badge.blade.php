@@ -20,7 +20,7 @@
         'peach-subtle' => 'border-orange-200 bg-orange-50 text-orange-900',
         'lowongan' => 'border-emerald-200 bg-emerald-50 text-emerald-800',
         'fulltime' => 'border-teal-200 bg-teal-50 text-teal-900',
-        'magang' => 'border-amber-200 bg-amber-50 text-amber-900',
+        'magang' => 'border-teal-200 bg-brand-teal-soft text-brand-teal',
         'gratis' => 'border-sky-200 bg-sky-50 text-sky-900',
         'premium' => 'border-violet-200 bg-violet-50 text-violet-900',
         'success' => 'border-emerald-200 bg-emerald-50 text-emerald-900',
