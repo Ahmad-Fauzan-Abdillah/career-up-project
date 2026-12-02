@@ -142,6 +142,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/{training}/edit', [AdminTrainingController::class, 'edit'])->name('edit');
             Route::put('/{training}', [AdminTrainingController::class, 'update'])->middleware('throttle:uploads')->name('update');
             Route::get('/{training}/peserta', [AdminTrainingController::class, 'participants'])->name('participants');
+            Route::patch('/{training}/peserta/{enrollment}/hadir', [AdminTrainingController::class, 'markAttendance'])->name('attendance.mark');
             Route::patch('/{training}/peserta/{enrollment}/sertifikat', [AdminTrainingController::class, 'issueCertificate'])->name('certificate.issue');
             Route::delete('/{training}', [AdminTrainingController::class, 'destroy'])->name('destroy');
         });

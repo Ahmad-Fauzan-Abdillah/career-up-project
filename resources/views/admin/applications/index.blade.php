@@ -121,7 +121,11 @@
                         <p class="truncate text-xs text-slate-600">{{ $application->jobListing?->company_name }}</p>
                     </td>
                     <td class="whitespace-nowrap text-sm text-slate-700">{{ $application->created_at->locale('id')->translatedFormat('d M Y') }}</td>
-                    <td><x-badge :variant="$statusVariant" size="sm">{{ $application->status }}</x-badge></td>
+                    <td>
+                        <span @if($application->status === 'Dibatalkan') title="Dibatalkan oleh pelamar" @endif>
+                            <x-badge :variant="$statusVariant" size="sm">{{ $application->status }}</x-badge>
+                        </span>
+                    </td>
                     <td class="text-center">
                         <a href="{{ route('admin.applications.cv', $application) }}"
                            title="Unduh CV" aria-label="Unduh CV {{ $application->full_name }}"

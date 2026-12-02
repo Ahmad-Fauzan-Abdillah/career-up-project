@@ -28,12 +28,12 @@
         <aside
             id="admin-navigation"
             :class="adminMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-            class="x-sidebar fixed inset-y-0 left-0 z-50 flex h-full w-64 shrink-0 -translate-x-full flex-col justify-between overflow-hidden bg-[#124143] px-4 py-6 text-[#F5F3EE] shadow-xl transition-transform duration-200 ease-in-out lg:translate-x-0">
-            <div class="min-h-0 flex-1 overflow-y-auto">
-                <div class="mb-8 flex items-center justify-between px-2">
-                    <a href="{{ route('admin.dashboard') }}" aria-label="CareerUp Beranda admin" class="flex items-center gap-2">
-                        <x-logo variant="light" />
-                        <span class="rounded-md bg-white/10 px-2 py-1 text-[11px] font-semibold text-slate-100">Admin</span>
+            class="x-sidebar fixed inset-y-0 left-0 z-50 flex h-full w-64 shrink-0 -translate-x-full flex-col justify-between overflow-x-hidden overflow-y-hidden bg-[#124143] px-4 py-6 text-[#F5F3EE] shadow-xl transition-transform duration-200 ease-in-out lg:translate-x-0">
+            <div class="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
+                <div class="mb-8 flex min-w-0 items-center justify-between gap-2 px-2">
+                    <a href="{{ route('admin.dashboard') }}" aria-label="CareerUp Beranda admin" class="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+                        <span class="min-w-0 shrink"><x-logo variant="light" size="sm" /></span>
+                        <span class="min-w-0 rounded-md bg-white/10 px-1.5 py-1 text-center text-[11px] font-semibold leading-tight text-slate-100">Admin</span>
                     </a>
                     <button
                         type="button"

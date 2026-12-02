@@ -138,32 +138,45 @@
                 </dl>
             </x-card>
 
-            <x-card
-                as="form"
-                method="POST"
-                :action="route('admin.applications.update', $application)"
-                padding="p-4"
-                x-data="{ selectedStatus: @js(old('status', $application->status)) }"
-                @submit="if (selectedStatus === 'Ditolak' && !window.confirm('Tolak lamaran ini?')) $event.preventDefault()">
-                @csrf
-                @method('PATCH')
-                <h2 class="font-heading text-base font-bold text-brand-teal">Ubah status</h2>
-                <div class="mt-3 space-y-3">
-                    <x-select
-                        name="status"
-                        label="Status lamaran"
-                        :selected="old('status', $application->status)"
-                        :options="['Diproses' => 'Diproses', 'Diterima' => 'Diterima', 'Ditolak' => 'Ditolak', 'Dibatalkan' => 'Dibatalkan']"
-                        required
-                        x-model="selectedStatus" />
-                    <x-form-field name="notes" label="Catatan" status="optional" help="Catatan terlihat oleh pelamar. Opsional.">
-                        <textarea id="notes" name="notes" rows="4" maxlength="5000" class="cu-field"
-                                  aria-describedby="notes-help{{ $errors->has('notes') ? ' notes-error' : '' }}"
-                                  aria-invalid="{{ $errors->has('notes') ? 'true' : 'false' }}">{{ old('notes', $application->notes) }}</textarea>
-                    </x-form-field>
-                    <x-button type="submit" variant="primary" class="w-full">Simpan perubahan</x-button>
-                </div>
-            </x-card>
+            @if($application->canChangeStatus())
+                <x-card
+                    as="form"
+                    method="POST"
+                    :action="route('admin.applications.update', $application)"
+                    padding="p-4"
+                    x-data="{ selectedStatus: @js(old('status', $application->status)) }"
+                    @submit="if (selectedStatus === 'Ditolak' && !window.confirm('Tolak lamaran ini?')) $event.preventDefault()">
+                    @csrf
+                    @method('PATCH')
+                    <h2 class="font-heading text-base font-bold text-brand-teal">Ubah status</h2>
+                    <div class="mt-3 space-y-3">
+                        <x-select
+                            name="status"
+                            label="Status lamaran"
+                            :selected="old('status', $application->status)"
+                            :options="['Diproses' => 'Diproses', 'Diterima' => 'Diterima', 'Ditolak' => 'Ditolak']"
+                            required
+                            x-model="selectedStatus" />
+                        <x-form-field name="notes" label="Catatan" status="optional" help="Catatan terlihat oleh pelamar. Opsional.">
+                            <textarea id="notes" name="notes" rows="4" maxlength="5000" class="cu-field"
+                                      aria-describedby="notes-help{{ $errors->has('notes') ? ' notes-error' : '' }}"
+                                      aria-invalid="{{ $errors->has('notes') ? 'true' : 'false' }}">{{ old('notes', $application->notes) }}</textarea>
+                        </x-form-field>
+                        <x-button type="submit" variant="primary" class="w-full">Simpan perubahan</x-button>
+                    </div>
+                </x-card>
+            @else
+                <x-card padding="p-4">
+                    <h2 class="font-heading text-base font-bold text-brand-teal">Ubah status</h2>
+                    <p class="mt-3 flex items-start gap-2 text-sm leading-5 text-slate-700">
+                        <svg class="mt-0.5 h-4 w-4 shrink-0 text-brand-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9" stroke-width="1.8" />
+                            <path stroke-linecap="round" stroke-width="1.8" d="M12 11v5m0-8h.01" />
+                        </svg>
+                        <span>Lamaran ini dibatalkan oleh pelamar pada {{ $application->updated_at->locale('id')->translatedFormat('d M Y, H:i') }}. Status tidak dapat diubah.</span>
+                    </p>
+                </x-card>
+            @endif
         </div>
     </x-slot:aside>
 </x-page-layout>

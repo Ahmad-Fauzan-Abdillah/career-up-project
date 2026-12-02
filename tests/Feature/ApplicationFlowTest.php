@@ -201,6 +201,44 @@ class ApplicationFlowTest extends TestCase
         $this->assertStringContainsString('Silakan jadwalkan wawancara.', $statusNotification->message);
     }
 
+    public function test_admin_cannot_change_a_cancelled_application_or_notify_the_applicant(): void
+    {
+        $user = User::factory()->create(['role' => 'pengguna', 'is_notification_active' => true]);
+        $admin = User::factory()->create(['role' => 'admin']);
+        $application = Application::factory()
+            ->for($user)
+            ->for($this->createJob(), 'jobListing')
+            ->create([
+                'status' => 'Dibatalkan',
+                'notes' => 'Catatan sebelumnya',
+            ]);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.applications.update', $application), [
+                'status' => 'Diterima',
+                'notes' => 'Tidak boleh disimpan',
+            ])
+            ->assertForbidden()
+            ->assertSee('Lamaran ini dibatalkan oleh pelamar dan tidak dapat diubah.');
+
+        $this->assertDatabaseHas('applications', [
+            'id' => $application->id,
+            'status' => 'Dibatalkan',
+            'notes' => 'Catatan sebelumnya',
+        ]);
+        $this->assertDatabaseMissing('user_notifications', [
+            'user_id' => $user->id,
+            'title' => 'Status lamaran diperbarui',
+        ]);
+
+        $this->get(route('admin.applications.show', $application))
+            ->assertOk()
+            ->assertSee('Lamaran ini dibatalkan oleh pelamar pada')
+            ->assertDontSee('name="status"', false)
+            ->assertDontSee('name="notes"', false)
+            ->assertDontSee('Simpan perubahan');
+    }
+
     public function test_unverified_user_can_enter_but_cannot_apply(): void
     {
         $user = User::factory()->unverified()->create(['role' => 'pengguna']);

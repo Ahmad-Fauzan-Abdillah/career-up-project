@@ -183,16 +183,8 @@ class TrainingController extends Controller
         Gate::authorize('viewParticipants', $training);
         $participants = $training->enrollments()->with('user')->latest()->paginate(20);
         $trainingFinished = $training->isFinished();
-        $publishableCount = $training->enrollments()
-            ->whereNotNull('attended_at')
-            ->whereNull('certificate_issued_at')
-            ->count();
-        $markableCount = $training->enrollments()
-            ->whereNull('attended_at')
-            ->whereNull('certificate_issued_at')
-            ->count();
 
-        return view('admin.trainings.participants', compact('training', 'participants', 'trainingFinished', 'publishableCount', 'markableCount'));
+        return view('admin.trainings.participants', compact('training', 'participants', 'trainingFinished'));
     }
 
     public function markAttendance(Training $training, TrainingEnrollment $enrollment): RedirectResponse
