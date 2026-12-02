@@ -1,6 +1,6 @@
-@props(['paginator'])
+@props(['paginator', 'compact' => false, 'alwaysShowSummary' => false])
 
-@if($paginator->hasPages())
+@if($paginator->hasPages() || $alwaysShowSummary)
     @php
         $currentPage = $paginator->currentPage();
         $lastPage = $paginator->lastPage();
@@ -8,10 +8,15 @@
         $endPage = min($lastPage, $startPage + 2);
         $startPage = max(1, $endPage - 2);
     @endphp
-    <nav aria-label="Navigasi halaman" class="mt-5 flex flex-col gap-3 border-t border-slate-200 pt-3 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-sm text-slate-600">
-            Menampilkan {{ $paginator->firstItem() ?? 0 }}–{{ $paginator->lastItem() ?? 0 }} dari {{ $paginator->total() }} data
+    <nav aria-label="Navigasi halaman" class="{{ $compact ? 'mt-4' : 'mt-5' }} flex flex-col gap-3 border-t border-slate-200 pt-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="{{ $compact ? 'text-xs' : 'text-sm' }} text-slate-600">
+            @if($compact)
+                Menampilkan {{ $paginator->count() }} dari {{ $paginator->total() }} data
+            @else
+                Menampilkan {{ $paginator->firstItem() ?? 0 }}–{{ $paginator->lastItem() ?? 0 }} dari {{ $paginator->total() }} data
+            @endif
         </p>
+        @if($paginator->hasPages())
         <div class="flex items-center gap-1">
             @if($paginator->onFirstPage())
                 <span aria-disabled="true" class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-slate-200 px-2.5 text-sm text-slate-400">
@@ -51,5 +56,6 @@
                 </span>
             @endif
         </div>
+        @endif
     </nav>
 @endif

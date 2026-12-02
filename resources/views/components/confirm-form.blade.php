@@ -8,12 +8,16 @@
     'confirmLabel' => null,
     'cancelLabel' => 'Kembali',
     'position' => 'top-right',
+    'triggerClass' => null,
+    'triggerTitle' => null,
+    'triggerAriaLabel' => null,
 ])
 
 @php
     $uid = 'cf-'.uniqid();
     $dialogTitle = $title ?? $label.'?';
     $confirmText = $confirmLabel ?? $label;
+    $triggerClasses = $triggerClass ?? 'rounded-lg px-3 py-2 text-sm font-semibold transition hover:underline '.($variant === 'danger' ? 'text-rose-800' : 'text-brand-teal');
 
     // top-right: kanan atas, tepat di bawah topbar. center: tengah layar.
     $positionClass = $position === 'center'
@@ -35,7 +39,9 @@
     @endif
 
     <button type="button"
-            class="rounded-lg px-3 py-2 text-sm font-semibold transition hover:underline {{ $variant === 'danger' ? 'text-rose-800' : 'text-brand-teal' }}"
+            class="{{ $triggerClasses }}"
+            @if($triggerTitle) title="{{ $triggerTitle }}" @endif
+            @if($triggerAriaLabel) aria-label="{{ $triggerAriaLabel }}" @endif
             @click="$refs.confirm.showModal(); document.body.classList.add('overflow-hidden')">
         {{ $slot->isEmpty() ? $label : $slot }}
     </button>
@@ -50,6 +56,9 @@
         <div class="p-4">
             <h2 id="{{ $uid }}-title" class="font-heading text-[15px] font-bold leading-6 text-brand-teal">{{ $dialogTitle }}</h2>
             <p id="{{ $uid }}-desc" class="mt-1 text-sm leading-5 text-slate-600">{{ $message }}</p>
+            @if(isset($dialogFields))
+                <div class="mt-4 space-y-3">{{ $dialogFields }}</div>
+            @endif
             <div class="mt-4 flex justify-end gap-2">
                 <button type="button" autofocus
                         @click="$refs.confirm.close()"

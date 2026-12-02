@@ -17,17 +17,64 @@ class SubscriptionController extends Controller
     {
         Gate::authorize('viewAny', Subscription::class);
 
+        $keyword = is_string($request->query('q')) ? trim($request->query('q')) : '';
+        $statusOptions = [
+            'all' => 'Semua',
+            'pending' => 'Menunggu verifikasi',
+            'aktif' => 'Aktif',
+            'ditolak' => 'Ditolak',
+            'kedaluwarsa' => 'Kedaluwarsa',
+        ];
+        $requestedStatus = $request->query('status', 'pending');
+        $status = is_string($requestedStatus) && array_key_exists($requestedStatus, $statusOptions)
+            ? $requestedStatus
+            : 'pending';
+        $planOptions = ['bulanan' => 'Bulanan', 'tahunan' => 'Tahunan'];
+        $requestedPlan = $request->query('plan_type');
+        $planType = is_string($requestedPlan) && array_key_exists($requestedPlan, $planOptions)
+            ? $requestedPlan
+            : null;
+        $sortOptions = ['newest' => 'Terbaru', 'oldest' => 'Terlama'];
+        $requestedSort = $request->query('sort');
+        $sort = is_string($requestedSort) && array_key_exists($requestedSort, $sortOptions)
+            ? $requestedSort
+            : 'newest';
+
         $subscriptions = Subscription::query()
             ->with(['user', 'training'])
-            ->when(
-                in_array($request->query('status'), ['pending', 'aktif', 'ditolak', 'kedaluwarsa'], true),
-                fn ($query) => $query->where('status', $request->query('status')),
-            )
-            ->latest()
+            ->when($status !== 'all', fn ($query) => $query->where('status', $status))
+            ->when($planType !== null, fn ($query) => $query->where('plan_type', $planType))
+            ->when($keyword !== '', fn ($query) => $query->whereHas('user', fn ($user) => $user
+                ->where('name', 'like', '%'.$keyword.'%')
+                ->orWhere('email', 'like', '%'.$keyword.'%')))
+            ->when($sort === 'oldest', fn ($query) => $query->oldest(), fn ($query) => $query->latest())
             ->paginate(20)
             ->withQueryString();
 
-        return view('admin.subscriptions.index', compact('subscriptions'));
+        $filterChips = [];
+        if ($keyword !== '') {
+            $filterChips[] = ['key' => 'q', 'label' => 'Pencarian: '.$keyword];
+        }
+        if ($status !== 'all' && $request->query->has('status')) {
+            $filterChips[] = ['key' => 'status', 'label' => 'Status: '.$statusOptions[$status]];
+        }
+        if ($planType !== null) {
+            $filterChips[] = ['key' => 'plan_type', 'label' => 'Paket: '.$planOptions[$planType]];
+        }
+        if ($sort !== 'newest') {
+            $filterChips[] = ['key' => 'sort', 'label' => 'Urutkan: '.$sortOptions[$sort]];
+        }
+
+        return view('admin.subscriptions.index', compact(
+            'subscriptions',
+            'statusOptions',
+            'status',
+            'planOptions',
+            'planType',
+            'sortOptions',
+            'sort',
+            'filterChips',
+        ));
     }
 
     public function downloadProof(Subscription $subscription)

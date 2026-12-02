@@ -21,19 +21,114 @@ class JobListingController extends Controller
         $this->ensureType($type);
         $keyword = is_string($request->query('q')) ? $request->query('q') : null;
 
+        $getFilterOptions = static function (string $column) use ($type): array {
+            $values = JobListing::query()
+                ->where('type', $type)
+                ->whereNotNull($column)
+                ->where($column, '<>', '')
+                ->distinct()
+                ->orderBy($column)
+                ->pluck($column)
+                ->all();
+
+            return array_combine($values, $values) ?: [];
+        };
+        $workSystemOptions = $getFilterOptions('work_system');
+        $locationOptions = $getFilterOptions('location');
+        $departmentOptions = $getFilterOptions('department');
+        $durationOptions = $type === 'magang' ? $getFilterOptions('duration') : [];
+
+        $workSystem = $request->query('work_system');
+        $workSystem = is_string($workSystem) && in_array($workSystem, array_values($workSystemOptions), true) ? $workSystem : null;
+        $location = $request->query('location');
+        $location = is_string($location) && in_array($location, array_values($locationOptions), true) ? $location : null;
+        $department = $request->query('department');
+        $department = is_string($department) && in_array($department, array_values($departmentOptions), true) ? $department : null;
+        $duration = $request->query('duration');
+        $duration = is_string($duration) && in_array($duration, array_values($durationOptions), true) ? $duration : null;
+        $statusOptions = ['draft' => 'Draft', 'terbit' => 'Terbit', 'ditutup' => 'Ditutup'];
+        $status = $request->query('status');
+        $status = is_string($status) && array_key_exists($status, $statusOptions) ? $status : null;
+        $sortOptions = [
+            'newest' => 'Terbaru',
+            'title' => 'Judul A-Z',
+            'deadline' => 'Batas lamaran terdekat',
+            'applications' => 'Pelamar terbanyak',
+        ];
+        $requestedSort = $request->query('sort');
+        $sort = is_string($requestedSort) && array_key_exists($requestedSort, $sortOptions) ? $requestedSort : 'newest';
+        $featuredOnly = $request->query('featured') === '1';
+        $includeExpired = $request->query('include_expired') === '1';
+
         $jobs = JobListing::query()
             ->where('type', $type)
             ->search($keyword)
+            ->when($status !== null, fn ($query) => $query->where('status', $status))
+            ->when($workSystem !== null, fn ($query) => $query->where('work_system', $workSystem))
+            ->when($location !== null, fn ($query) => $query->where('location', $location))
+            ->when($department !== null, fn ($query) => $query->where('department', $department))
+            ->when($duration !== null, fn ($query) => $query->where('duration', $duration))
+            ->when($featuredOnly, fn ($query) => $query->where('is_featured', true))
             ->when(
-                in_array($request->query('status'), ['draft', 'terbit', 'ditutup'], true),
-                fn ($query) => $query->where('status', $request->query('status')),
+                ! $includeExpired,
+                fn ($query) => $query->where(fn ($query) => $query
+                    ->whereNull('deadline')
+                    ->orWhereDate('deadline', '>=', today())),
             )
             ->withCount('applications')
-            ->latest()
+            ->when($sort === 'newest', fn ($query) => $query->latest())
+            ->when($sort === 'title', fn ($query) => $query->orderBy('title'))
+            ->when($sort === 'deadline', fn ($query) => $query->orderBy('deadline'))
+            ->when($sort === 'applications', fn ($query) => $query->orderByDesc('applications_count'))
             ->paginate(15)
             ->withQueryString();
 
-        return view('admin.jobs.index', compact('jobs', 'type'));
+        $filterChips = [];
+        if ($keyword !== null && trim($keyword) !== '') {
+            $filterChips[] = ['key' => 'q', 'label' => 'Pencarian: '.$keyword];
+        }
+        if ($status !== null) {
+            $filterChips[] = ['key' => 'status', 'label' => 'Status: '.$statusOptions[$status]];
+        }
+        foreach ([
+            'work_system' => ['value' => $workSystem, 'label' => 'Sistem kerja'],
+            'location' => ['value' => $location, 'label' => 'Lokasi'],
+            'department' => ['value' => $department, 'label' => 'Bidang'],
+            'duration' => ['value' => $duration, 'label' => 'Durasi'],
+        ] as $key => $filter) {
+            if ($filter['value'] !== null) {
+                $filterChips[] = ['key' => $key, 'label' => $filter['label'].': '.$filter['value']];
+            }
+        }
+        if ($sort !== 'newest') {
+            $filterChips[] = ['key' => 'sort', 'label' => 'Urutkan: '.$sortOptions[$sort]];
+        }
+        if ($featuredOnly) {
+            $filterChips[] = ['key' => 'featured', 'label' => 'Peluang pilihan saja'];
+        }
+        if ($includeExpired) {
+            $filterChips[] = ['key' => 'include_expired', 'label' => 'Batas lamaran lewat: Ditampilkan'];
+        }
+
+        return view('admin.jobs.index', compact(
+            'jobs',
+            'type',
+            'statusOptions',
+            'status',
+            'workSystemOptions',
+            'workSystem',
+            'locationOptions',
+            'location',
+            'departmentOptions',
+            'department',
+            'durationOptions',
+            'duration',
+            'sortOptions',
+            'sort',
+            'featuredOnly',
+            'includeExpired',
+            'filterChips',
+        ));
     }
 
     public function create(string $type): View
@@ -60,7 +155,7 @@ class JobListingController extends Controller
         ]);
 
         return redirect()->route('admin.jobs.index', ['type' => $type])
-            ->with('status', 'Lowongan berhasil dibuat.');
+            ->with('status', ucfirst($type).' disimpan.');
     }
 
     public function edit(string $type, JobListing $job): View
@@ -90,7 +185,7 @@ class JobListingController extends Controller
         }
 
         return redirect()->route('admin.jobs.index', ['type' => $type])
-            ->with('status', 'Perubahan lowongan berhasil disimpan.');
+            ->with('status', ucfirst($type).' disimpan.');
     }
 
     public function publish(string $type, JobListing $job): RedirectResponse

@@ -42,15 +42,50 @@ class DashboardController extends Controller
             ->values();
         $hasChartData = $chartValues->sum() > 0;
 
+        $pendingSubscriptions = Subscription::query()->where('status', 'pending')->count();
         $statistics = [
-            'Lowongan terbit' => JobListing::query()->where('type', 'lowongan')->where('status', 'terbit')->count(),
-            'Magang terbit' => JobListing::query()->where('type', 'magang')->where('status', 'terbit')->count(),
-            'Pelatihan terbit' => Training::query()->where('status', 'terbit')->count(),
-            'Pelamar Diproses' => Application::query()->where('status', 'Diproses')->count(),
-            'Total pengguna' => User::query()->where('role', 'pengguna')->count(),
-            'Langganan menunggu verifikasi' => Subscription::query()->where('status', 'pending')->count(),
+            [
+                'label' => 'Lowongan terbit',
+                'count' => JobListing::query()->where('type', 'lowongan')->where('status', 'terbit')->count(),
+                'url' => route('admin.jobs.index', ['type' => 'lowongan', 'status' => 'terbit']),
+            ],
+            [
+                'label' => 'Magang terbit',
+                'count' => JobListing::query()->where('type', 'magang')->where('status', 'terbit')->count(),
+                'url' => route('admin.jobs.index', ['type' => 'magang', 'status' => 'terbit']),
+            ],
+            [
+                'label' => 'Pelatihan terbit',
+                'count' => Training::query()->where('status', 'terbit')->count(),
+                'url' => route('admin.trainings.index', ['status' => 'terbit']),
+            ],
+            [
+                'label' => 'Pelamar diproses',
+                'count' => Application::query()->where('status', 'Diproses')->count(),
+                'url' => route('admin.applications.index', ['status' => 'Diproses']),
+            ],
+            [
+                'label' => 'Total pengguna',
+                'count' => User::query()->where('role', 'pengguna')->count(),
+                'url' => route('admin.users.index'),
+            ],
+            [
+                'label' => 'Langganan menunggu verifikasi',
+                'count' => $pendingSubscriptions,
+                'url' => route('admin.subscriptions.index', ['status' => 'pending']),
+            ],
         ];
 
-        return view('admin.dashboard', compact('statistics', 'latestApplications', 'chartLabels', 'chartValues', 'hasChartData'));
+        $applicantsInPeriod = (int) $chartValues->sum();
+
+        return view('admin.dashboard', compact(
+            'statistics',
+            'latestApplications',
+            'chartLabels',
+            'chartValues',
+            'hasChartData',
+            'pendingSubscriptions',
+            'applicantsInPeriod',
+        ));
     }
 }

@@ -24,18 +24,92 @@ class TrainingController extends Controller
         Gate::authorize('viewAny', Training::class);
         $keyword = is_string($request->query('q')) ? $request->query('q') : null;
 
+        $mentorOptions = Training::query()
+            ->whereNotNull('mentor_name')
+            ->where('mentor_name', '<>', '')
+            ->distinct()
+            ->orderBy('mentor_name')
+            ->pluck('mentor_name', 'mentor_name')
+            ->all();
+        $mentor = $request->query('mentor');
+        $mentor = is_string($mentor) && array_key_exists($mentor, $mentorOptions) ? $mentor : null;
+
+        $statusOptions = ['draft' => 'Draft', 'terbit' => 'Terbit'];
+        $status = $request->query('status');
+        $status = is_string($status) && array_key_exists($status, $statusOptions) ? $status : null;
+        $categoryOptions = ['Gratis' => 'Gratis', 'Premium' => 'Premium'];
+        $category = $request->query('category');
+        $category = is_string($category) && array_key_exists($category, $categoryOptions) ? $category : null;
+        $timeOptions = ['upcoming' => 'Akan datang', 'completed' => 'Selesai', 'all' => 'Semua'];
+        $time = $request->query('time', 'all');
+        $time = is_string($time) && array_key_exists($time, $timeOptions) ? $time : 'all';
+        $sortOptions = [
+            'nearest' => 'Terdekat',
+            'created' => 'Terbaru dibuat',
+            'title' => 'Judul A-Z',
+            'participants' => 'Peserta terbanyak',
+        ];
+        $requestedSort = $request->query('sort');
+        $sort = is_string($requestedSort) && array_key_exists($requestedSort, $sortOptions) ? $requestedSort : 'nearest';
+        $today = today()->toDateString();
+        $currentTime = now()->format('H:i:s');
+
         $trainings = Training::query()
             ->when($keyword !== null && $keyword !== '', fn ($query) => $query->where('title', 'like', '%'.$keyword.'%'))
-            ->when(
-                in_array($request->query('status'), ['draft', 'terbit'], true),
-                fn ($query) => $query->where('status', $request->query('status')),
-            )
+            ->when($status !== null, fn ($query) => $query->where('status', $status))
+            ->when($category !== null, fn ($query) => $query->where('category', $category))
+            ->when($mentor !== null, fn ($query) => $query->where('mentor_name', $mentor))
+            ->when($time === 'upcoming', fn ($query) => $query->where(fn ($query) => $query
+                ->whereDate('schedule_date', '>', $today)
+                ->orWhere(fn ($query) => $query->whereDate('schedule_date', $today)
+                    ->where(fn ($query) => $query->whereNull('end_time')->orWhereTime('end_time', '>=', $currentTime)))))
+            ->when($time === 'completed', fn ($query) => $query->where(fn ($query) => $query
+                ->whereDate('schedule_date', '<', $today)
+                ->orWhere(fn ($query) => $query->whereDate('schedule_date', $today)
+                    ->whereNotNull('end_time')
+                    ->whereTime('end_time', '<', $currentTime))))
             ->withCount('enrollments')
-            ->latest('schedule_date')
+            ->when($sort === 'nearest', fn ($query) => $query->orderBy('schedule_date')->orderBy('start_time'))
+            ->when($sort === 'created', fn ($query) => $query->latest())
+            ->when($sort === 'title', fn ($query) => $query->orderBy('title'))
+            ->when($sort === 'participants', fn ($query) => $query->orderByDesc('enrollments_count'))
             ->paginate(15)
             ->withQueryString();
 
-        return view('admin.trainings.index', compact('trainings'));
+        $filterChips = [];
+        if ($keyword !== null && trim($keyword) !== '') {
+            $filterChips[] = ['key' => 'q', 'label' => 'Pencarian: '.$keyword];
+        }
+        if ($status !== null) {
+            $filterChips[] = ['key' => 'status', 'label' => 'Status: '.$statusOptions[$status]];
+        }
+        if ($category !== null) {
+            $filterChips[] = ['key' => 'category', 'label' => 'Kategori: '.$categoryOptions[$category]];
+        }
+        if ($time !== 'all') {
+            $filterChips[] = ['key' => 'time', 'label' => 'Waktu: '.$timeOptions[$time]];
+        }
+        if ($sort !== 'nearest') {
+            $filterChips[] = ['key' => 'sort', 'label' => 'Urutkan: '.$sortOptions[$sort]];
+        }
+        if ($mentor !== null) {
+            $filterChips[] = ['key' => 'mentor', 'label' => 'Mentor: '.$mentor];
+        }
+
+        return view('admin.trainings.index', compact(
+            'trainings',
+            'statusOptions',
+            'status',
+            'categoryOptions',
+            'category',
+            'timeOptions',
+            'time',
+            'sortOptions',
+            'sort',
+            'mentorOptions',
+            'mentor',
+            'filterChips',
+        ));
     }
 
     public function create(): View
@@ -59,7 +133,7 @@ class TrainingController extends Controller
 
         Training::create($attributes);
 
-        return redirect()->route('admin.trainings.index')->with('status', 'Pelatihan berhasil dibuat.');
+        return redirect()->route('admin.trainings.index')->with('status', 'Pelatihan disimpan.');
     }
 
     public function edit(Training $training): View
@@ -93,7 +167,7 @@ class TrainingController extends Controller
             Storage::disk('public')->delete($oldMentorAvatar);
         }
 
-        return redirect()->route('admin.trainings.index')->with('status', 'Perubahan pelatihan berhasil disimpan.');
+        return redirect()->route('admin.trainings.index')->with('status', 'Pelatihan disimpan.');
     }
 
     public function destroy(Training $training): RedirectResponse

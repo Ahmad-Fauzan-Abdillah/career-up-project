@@ -1,9 +1,9 @@
-@props(['name', 'label' => null, 'options' => [], 'selected' => null, 'placeholder' => null])
+@props(['name', 'label' => null, 'options' => [], 'selected' => null, 'placeholder' => null, 'labelClass' => 'cu-label'])
 @php($fieldId = $attributes->get('id', $name))
 
 <div>
     @if($label)
-        <label for="{{ $fieldId }}" class="cu-label">{{ $label }}</label>
+        <label for="{{ $fieldId }}" class="{{ $labelClass }}">{{ $label }}</label>
     @endif
     <select
         id="{{ $fieldId }}"

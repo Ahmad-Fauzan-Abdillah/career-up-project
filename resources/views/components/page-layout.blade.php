@@ -1,6 +1,6 @@
-@props(['asideLabel' => null])
+@props(['asideLabel' => null, 'gap' => 'gap-6'])
 
-<div {{ $attributes->merge(['class' => 'grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start']) }}>
+<div {{ $attributes->merge(['class' => 'grid grid-cols-1 '.$gap.' lg:grid-cols-3 lg:items-start']) }}>
     <div class="min-w-0 space-y-6 lg:col-span-2">
         {{ $slot }}
     </div>

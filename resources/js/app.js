@@ -162,23 +162,54 @@ Alpine.start();
 const applicantChart = document.getElementById('applicant-chart');
 
 if (applicantChart) {
+    const chartValues = JSON.parse(applicantChart.dataset.values);
+    const maximumValue = Math.max(0, ...chartValues);
+
     new Chart(applicantChart, {
         type: 'line',
         data: {
             labels: JSON.parse(applicantChart.dataset.labels),
             datasets: [{
                 label: 'Pelamar',
-                data: JSON.parse(applicantChart.dataset.values),
+                data: chartValues,
                 borderColor: '#124143',
-                backgroundColor: 'rgba(18, 65, 67, 0.12)',
+                backgroundColor: 'rgba(18, 65, 67, 0.1)',
                 fill: true,
-                tension: 0.35,
+                tension: 0.3,
+                pointRadius: 0,
+                pointHoverRadius: 4,
+                clip: 0,
             }],
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+            plugins: {
+                legend: { display: false },
+            },
+            scales: {
+                x: {
+                    ticks: {
+                        autoSkip: true,
+                        maxTicksLimit: 8,
+                        maxRotation: 0,
+                    },
+                    grid: { display: false },
+                },
+                y: {
+                    beginAtZero: true,
+                    min: 0,
+                    suggestedMax: maximumValue + 1,
+                    ticks: {
+                        precision: 0,
+                        stepSize: 1,
+                    },
+                    grid: {
+                        color: 'rgba(18, 65, 67, 0.08)',
+                        drawBorder: false,
+                    },
+                },
+            },
         },
     });
     document.getElementById('applicant-chart-skeleton')?.remove();
