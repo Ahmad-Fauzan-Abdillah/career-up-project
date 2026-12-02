@@ -2,10 +2,8 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Application;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Illuminate\Auth\Access\AuthorizationException;
 
 class UpdateApplicationStatusRequest extends FormRequest
 {
@@ -14,21 +12,10 @@ class UpdateApplicationStatusRequest extends FormRequest
         return $this->user()?->can('updateStatus', $this->route('application')) ?? false;
     }
 
-    protected function failedAuthorization()
-    {
-        $application = $this->route('application');
-
-        if ($application instanceof Application && ! $application->canChangeStatus()) {
-            throw new AuthorizationException('Lamaran ini dibatalkan oleh pelamar dan tidak dapat diubah.');
-        }
-
-        parent::failedAuthorization();
-    }
-
     public function rules(): array
     {
         return [
-            'status' => ['required', Rule::in(['Diproses', 'Diterima', 'Ditolak'])],
+            'status' => ['required', Rule::in(['Diproses', 'Diterima', 'Ditolak', 'Dibatalkan'])],
             'notes' => ['nullable', 'string', 'max:5000'],
         ];
     }

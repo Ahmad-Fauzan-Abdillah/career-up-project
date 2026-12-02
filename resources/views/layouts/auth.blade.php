@@ -25,14 +25,11 @@
                 <div class="relative hidden md:flex md:w-1/2 flex-col justify-between overflow-hidden bg-[#0b2f31] p-7 lg:p-9">
                     <div class="relative z-10">
                         <a href="{{ route('landing') }}" class="font-heading text-lg font-bold tracking-tight text-white">
-                            Career<span class="text-[#F4A261]">Up</span>
+                            Career<span>Up</span>
                         </a>
                     </div>
 
                     <div class="relative z-10 text-[#F5F3EE] space-y-3">
-                        <p class="text-sm font-semibold uppercase tracking-[.14em] text-[#F4A261]">
-                            Berkembang bersama CareerUp
-                        </p>
                         <h2 class="font-heading text-2xl font-bold leading-snug text-white">
                             Temukan peluang yang menggerakkan kariermu.
                         </h2>

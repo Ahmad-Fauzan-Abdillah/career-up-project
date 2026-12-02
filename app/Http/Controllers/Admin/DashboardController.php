@@ -27,7 +27,6 @@ class DashboardController extends Controller
         $startDate = today()->subDays(29);
         $applicationCounts = Application::query()
             ->whereDate('created_at', '>=', $startDate)
-            ->where('status', '!=', 'Dibatalkan')
             ->selectRaw('DATE(created_at) as application_date, COUNT(*) as total')
             ->groupBy('application_date')
             ->pluck('total', 'application_date');

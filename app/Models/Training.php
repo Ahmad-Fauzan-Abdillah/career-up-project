@@ -83,13 +83,6 @@ class Training extends Model
             : null;
     }
 
-    public function isFinished(): bool
-    {
-        $endAt = $this->endAt();
-
-        return $endAt !== null && now(config('app.timezone'))->greaterThan($endAt);
-    }
-
     public function isFull(): bool
     {
         return $this->quota !== null && $this->enrollments()->count() >= $this->quota;

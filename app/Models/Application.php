@@ -49,9 +49,4 @@ class Application extends Model
     {
         return route('applications.cv', $this);
     }
-
-    public function canChangeStatus(): bool
-    {
-        return $this->status !== 'Dibatalkan';
-    }
 }

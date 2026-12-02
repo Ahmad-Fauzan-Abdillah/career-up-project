@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\Application;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class ApplicationPolicy
 {
@@ -18,17 +17,9 @@ class ApplicationPolicy
         return $user->isAdmin() || $application->user_id === $user->id;
     }
 
-    public function updateStatus(User $user, Application $application): Response
+    public function updateStatus(User $user, Application $application): bool
     {
-        if (! $user->isAdmin()) {
-            return Response::deny();
-        }
-
-        if (! $application->canChangeStatus()) {
-            return Response::deny('Lamaran ini dibatalkan oleh pelamar dan tidak dapat diubah.');
-        }
-
-        return Response::allow();
+        return $user->isAdmin();
     }
 
     public function cancel(User $user, Application $application): bool

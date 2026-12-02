@@ -127,11 +127,6 @@ class ApplicationController extends Controller
     public function updateStatus(UpdateApplicationStatusRequest $request, Application $application): RedirectResponse
     {
         Gate::authorize('updateStatus', $application);
-
-        if (! $application->canChangeStatus()) {
-            return back()->with('error', 'Lamaran ini dibatalkan oleh pelamar dan tidak dapat diubah.');
-        }
-
         $application->update($request->validated());
 
         return back()->with('status', 'Status lamaran berhasil diperbarui.');
