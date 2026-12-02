@@ -11,7 +11,6 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class RegisterController extends Controller
@@ -29,18 +28,11 @@ class RegisterController extends Controller
      */
     public function register(RegisterRequest $request): RedirectResponse
     {
-        // Pendaftaran role Admin dinonaktifkan secara default
-        if ($request->role === 'admin' && ! config('auth.allow_admin_registration', false)) {
-            throw ValidationException::withMessages([
-                'role' => 'Akun admin dibuat oleh sistem.',
-            ]);
-        }
-
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => $request->role,
+            'role' => 'pengguna',
             'is_notification_active' => true,
         ]);
 

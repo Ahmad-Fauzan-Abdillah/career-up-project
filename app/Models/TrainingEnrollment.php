@@ -29,6 +29,11 @@ class TrainingEnrollment extends Model
         ];
     }
 
+    public function isCertificateIssued(): bool
+    {
+        return $this->certificate_issued;
+    }
+
     public function training(): BelongsTo
     {
         return $this->belongsTo(Training::class);

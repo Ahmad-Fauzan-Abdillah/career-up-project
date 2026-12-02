@@ -46,7 +46,7 @@ class DashboardController extends Controller
         $statistics = [
             [
                 'label' => 'Lowongan terbit',
-                'count' => JobListing::query()->where('type', 'lowongan')->where('status', 'terbit')->count(),
+                'count' => JobListing::query()->lowongan()->terbuka()->count(),
                 'url' => route('admin.jobs.index', ['type' => 'lowongan', 'status' => 'terbit']),
             ],
             [

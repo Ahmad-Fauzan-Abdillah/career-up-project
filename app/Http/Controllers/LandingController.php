@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\JobListing;
 use App\Models\Training;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Auth;
@@ -24,27 +23,22 @@ class LandingController extends Controller
             return redirect()->route('beranda');
         }
 
-        $featuredJobs = JobListing::published()->featured()->latest()->take(3)->get();
-        $internships = JobListing::published()->magang()->latest()->take(3)->get();
-        $featuredTrainings = Training::published()->withCount('enrollments')->latest()->take(3)->get();
-        $statistics = Cache::remember('landing.statistics.v1', now()->addMinutes(5), function () {
+        $featuredJobs = JobListing::terbuka()->featured()->latest()->take(3)->get();
+        $internships = JobListing::terbuka()->magang()->latest()->take(3)->get();
+        $featuredTrainings = Training::akanDatang()
+            ->withCount('enrollments')
+            ->orderBy('schedule_date')
+            ->orderBy('start_time')
+            ->take(3)
+            ->get();
+        $statistics = Cache::remember('landing.statistics.v1', now()->addSeconds(60), function () {
             return collect([
-                'Lowongan tersedia' => $this->availableJobs('lowongan'),
-                'Program magang' => $this->availableJobs('magang'),
-                'Pelatihan' => Training::published()->count(),
+                'Lowongan tersedia' => JobListing::terbuka()->lowongan()->count(),
+                'Program magang' => JobListing::terbuka()->magang()->count(),
+                'Pelatihan' => Training::akanDatang()->count(),
             ])->filter(static fn (int $count): bool => $count > 0);
         });
 
         return view('landing', compact('featuredJobs', 'internships', 'featuredTrainings', 'statistics'));
-    }
-
-    private function availableJobs(string $type): int
-    {
-        return JobListing::published()
-            ->where('type', $type)
-            ->where(static function (Builder $query): void {
-                $query->whereNull('deadline')->orWhereDate('deadline', '>=', today());
-            })
-            ->count();
     }
 }

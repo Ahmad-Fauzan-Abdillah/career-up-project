@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\JobListing;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Config;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -19,6 +18,10 @@ class AuthenticationTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Daftar');
         $response->assertSee('Buat akun baru');
+        $response->assertSee('name="password_confirmation"', false);
+        $response->assertSee('KONFIRMASI KATA SANDI');
+        $response->assertDontSee('Pilih Peran');
+        $response->assertDontSee('Akun admin dibuat oleh sistem.');
     }
 
     public function test_pengguna_can_register_and_is_redirected_to_email_verification(): void
@@ -27,6 +30,7 @@ class AuthenticationTest extends TestCase
             'name' => 'Budi Santoso',
             'email' => 'budi@example.com',
             'password' => 'Rahasia123!',
+            'password_confirmation' => 'Rahasia123!',
             'role' => 'pengguna',
         ]);
 
@@ -49,6 +53,7 @@ class AuthenticationTest extends TestCase
             'name' => 'Budi Santoso',
             'email' => 'budi@example.com',
             'password' => 'simple',
+            'password_confirmation' => 'simple',
             'role' => 'pengguna',
         ]);
 
@@ -56,21 +61,36 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_admin_registration_is_rejected_by_default(): void
+    public function test_registration_fails_when_password_confirmation_does_not_match(): void
     {
-        Config::set('auth.allow_admin_registration', false);
-
         $response = $this->from('/register')->post('/register', [
+            'name' => 'Budi Santoso',
+            'email' => 'budi@example.com',
+            'password' => 'Rahasia123!',
+            'password_confirmation' => 'Beda123!',
+        ]);
+
+        $response->assertSessionHasErrors([
+            'password' => 'Konfirmasi kata sandi tidak cocok.',
+        ]);
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['email' => 'budi@example.com']);
+    }
+
+    public function test_registration_always_creates_a_pengguna_even_if_admin_role_is_submitted(): void
+    {
+        $response = $this->post('/register', [
             'name' => 'Calon Admin',
             'email' => 'calonadmin@example.com',
             'password' => 'AdminRahasia123!',
+            'password_confirmation' => 'AdminRahasia123!',
             'role' => 'admin',
         ]);
 
-        $response->assertSessionHasErrors(['role' => 'Akun admin dibuat oleh sistem.']);
-        $this->assertGuest();
-        $this->assertDatabaseMissing('users', [
+        $response->assertRedirect(route('verification.notice'));
+        $this->assertDatabaseHas('users', [
             'email' => 'calonadmin@example.com',
+            'role' => 'pengguna',
         ]);
     }
 
@@ -150,6 +170,7 @@ class AuthenticationTest extends TestCase
             'name' => 'Pendaftar Target',
             'email' => 'target@example.com',
             'password' => 'Rahasia123!',
+            'password_confirmation' => 'Rahasia123!',
             'role' => 'pengguna',
         ])->assertRedirect($target);
 

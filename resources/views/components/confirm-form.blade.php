@@ -31,7 +31,7 @@
 
 <form method="POST" action="{{ $action }}"
       x-data="{ submitting: false }"
-      @submit="submitting = true"
+      @submit="if (submitting) $event.preventDefault(); else submitting = true"
       @pageshow.window="submitting = false">
     @csrf
     @if(strtoupper($method) !== 'POST')
@@ -53,13 +53,13 @@
         @click.self="$refs.confirm.close()"
         @close="document.body.classList.remove('overflow-hidden')"
         class="{{ $positionClass }} w-[calc(100%-2rem)] max-w-xs rounded-xl border border-brand-line bg-white p-0 text-slate-800 shadow-float backdrop:bg-slate-950/20">
-        <div class="p-4">
-            <h2 id="{{ $uid }}-title" class="font-heading text-[15px] font-bold leading-6 text-brand-teal">{{ $dialogTitle }}</h2>
-            <p id="{{ $uid }}-desc" class="mt-1 text-sm leading-5 text-slate-600">{{ $message }}</p>
+        <div class="p-4 text-left">
+            <h2 id="{{ $uid }}-title" class="font-heading text-[15px] font-bold leading-relaxed text-brand-teal">{{ $dialogTitle }}</h2>
+            <p id="{{ $uid }}-desc" class="mt-2 text-sm leading-relaxed text-slate-600">{{ $message }}</p>
             @if(isset($dialogFields))
                 <div class="mt-4 space-y-3">{{ $dialogFields }}</div>
             @endif
-            <div class="mt-4 flex justify-end gap-2">
+            <div class="mt-5 flex justify-end gap-2">
                 <button type="button" autofocus
                         @click="$refs.confirm.close()"
                         class="inline-flex h-9 items-center rounded-lg border border-brand-line bg-white px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-teal">

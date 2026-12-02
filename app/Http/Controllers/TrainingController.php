@@ -67,7 +67,7 @@ class TrainingController extends Controller
         $canJoin = $isEnrolled && $startAt && $endAt
             && now()->between($startAt->copy()->subMinutes(30), $endAt)
             && ($training->category !== 'Premium' || ($activeSubscription?->isActiveDuringTraining($training) ?? false));
-        $isFinished = $endAt && now()->gt($endAt);
+        $isFinished = $training->isFinished();
         $isFull = $training->isFull();
 
         return view('trainings.show', compact('training', 'activeSubscription', 'hasActiveSubscription', 'isEnrolled', 'startAt', 'endAt', 'canJoin', 'isFinished', 'isFull'));

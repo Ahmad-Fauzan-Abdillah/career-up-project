@@ -7,11 +7,10 @@
 
     $url = $detailUrl ?? route('pelatihan.show', $training);
     $startAt = $training->startAt();
-    $endAt = $training->endAt();
-    $isFinished = $endAt && now()->greaterThan($endAt);
-    $isOngoing = $startAt && $endAt && now()->between($startAt, $endAt);
+    $isFinished = $training->isFinished();
+    $isOngoing = $training->isOngoing();
     $enrollmentCount = $training->enrollments_count ?? $training->enrollments()->count();
-    $isFull = $training->quota !== null && $enrollmentCount >= $training->quota;
+    $isFull = $training->isFull($enrollmentCount);
     $thumbnail = $training->thumbnail
         ? (\Illuminate\Support\Str::startsWith($training->thumbnail, ['http://', 'https://'])
             ? $training->thumbnail

@@ -83,9 +83,47 @@ class Training extends Model
             : null;
     }
 
-    public function isFull(): bool
+    public function hasStarted(): bool
     {
-        return $this->quota !== null && $this->enrollments()->count() >= $this->quota;
+        $startAt = $this->startAt();
+
+        return $startAt !== null && now(config('app.timezone'))->greaterThanOrEqualTo($startAt);
+    }
+
+    public function isFinished(): bool
+    {
+        $endAt = $this->endAt();
+
+        return $endAt !== null && now(config('app.timezone'))->greaterThan($endAt);
+    }
+
+    public function isOngoing(): bool
+    {
+        $startAt = $this->startAt();
+        $endAt = $this->endAt();
+
+        return $startAt !== null
+            && $endAt !== null
+            && now(config('app.timezone'))->between($startAt, $endAt);
+    }
+
+    public function isUpcoming(): bool
+    {
+        $startAt = $this->startAt();
+        $now = now(config('app.timezone'));
+
+        if ($startAt !== null) {
+            return $now->lessThan($startAt);
+        }
+
+        return $this->schedule_date !== null
+            && $this->schedule_date->toDateString() > $now->toDateString();
+    }
+
+    public function isFull(?int $enrollmentCount = null): bool
+    {
+        return $this->quota !== null
+            && ($enrollmentCount ?? $this->enrollments()->count()) >= $this->quota;
     }
 
     public function scopeGratis(Builder $query): Builder

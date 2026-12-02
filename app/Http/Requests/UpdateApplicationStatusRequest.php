@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Application;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -9,11 +10,17 @@ class UpdateApplicationStatusRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('updateStatus', $this->route('application')) ?? false;
+        return $this->user()?->isAdmin() ?? false;
     }
 
     public function rules(): array
     {
+        $application = $this->route('application');
+
+        if ($application instanceof Application && ! $application->canChangeStatus()) {
+            return [];
+        }
+
         return [
             'status' => ['required', Rule::in(['Diproses', 'Diterima', 'Ditolak', 'Dibatalkan'])],
             'notes' => ['nullable', 'string', 'max:5000'],

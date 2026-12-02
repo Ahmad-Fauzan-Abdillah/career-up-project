@@ -82,6 +82,40 @@ class UserAreaRevisionTest extends TestCase
         $this->get(route('pelatihan.show', $draft))->assertNotFound();
     }
 
+    public function test_training_schedule_methods_distinguish_upcoming_ongoing_and_finished(): void
+    {
+        $this->travelTo(now(config('app.timezone'))->setTime(12, 0));
+
+        $upcoming = Training::factory()->published()->create([
+            'schedule_date' => today()->addDay(),
+            'start_time' => '09:00:00',
+            'end_time' => '11:00:00',
+        ]);
+        $ongoing = Training::factory()->published()->create([
+            'schedule_date' => today(),
+            'start_time' => '11:00:00',
+            'end_time' => '13:00:00',
+        ]);
+        $finished = Training::factory()->published()->create([
+            'schedule_date' => today(),
+            'start_time' => '09:00:00',
+            'end_time' => '11:00:00',
+        ]);
+
+        $this->assertTrue($upcoming->isUpcoming());
+        $this->assertFalse($upcoming->hasStarted());
+        $this->assertFalse($upcoming->isOngoing());
+        $this->assertFalse($upcoming->isFinished());
+
+        $this->assertTrue($ongoing->hasStarted());
+        $this->assertTrue($ongoing->isOngoing());
+        $this->assertFalse($ongoing->isFinished());
+
+        $this->assertTrue($finished->hasStarted());
+        $this->assertFalse($finished->isOngoing());
+        $this->assertTrue($finished->isFinished());
+    }
+
     public function test_draft_job_details_remain_unavailable_to_non_admin_users(): void
     {
         $user = User::factory()->create(['role' => 'pengguna']);

@@ -67,11 +67,12 @@
     <x-table label="Daftar pengguna" class="table-fixed">
         <thead>
             <tr>
-                <th class="w-[24%]">Nama</th>
-                <th class="w-[32%]">Email</th>
-                <th class="w-[15%]">Peran</th>
-                <th class="w-[17%]">Bergabung</th>
-                <th class="w-[12%] text-right">Lamaran</th>
+                <th class="w-[20%]">Nama</th>
+                <th class="w-[29%]">Email</th>
+                <th class="w-[12%]">Peran</th>
+                <th class="w-[16%]">Bergabung</th>
+                <th class="w-[10%] text-right">Lamaran</th>
+                <th class="w-[13%] text-right">Aksi</th>
             </tr>
         </thead>
         <tbody>
@@ -111,6 +112,37 @@
                     </td>
                     <td class="whitespace-nowrap text-sm text-slate-700">{{ $user->created_at->locale('id')->translatedFormat('d M Y') }}</td>
                     <td class="text-right font-medium text-slate-800">{{ number_format($user->applications_count) }}</td>
+                    <td class="text-right">
+                        @if($user->role === 'pengguna' && !auth()->user()->is($user))
+                            <x-confirm-form
+                                :action="route('admin.users.destroy', $user)"
+                                label="Hapus"
+                                title="Hapus akun pengguna?"
+                                confirm-label="Hapus permanen"
+                                message="Akun ini beserta profil, lamaran, pendaftaran pelatihan, langganan, dan berkas terkait akan dihapus permanen. Tindakan ini tidak dapat dibatalkan."
+                                position="center"
+                                :trigger-title="'Hapus akun '.$user->name"
+                                :trigger-aria-label="'Hapus akun '.$user->name"
+                                trigger-class="group relative ml-auto inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 text-rose-700 transition hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3" />
+                                </svg>
+                                <span aria-hidden="true" class="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-slate-900 px-2 py-1 text-[11px] font-medium text-white group-hover:block group-focus-visible:block">Hapus</span>
+                                <x-slot:dialogFields>
+                                    <dl class="rounded-lg bg-slate-50 p-3 text-left">
+                                        <div>
+                                            <dt class="text-xs font-medium text-slate-500">Nama pengguna</dt>
+                                            <dd class="mt-0.5 break-words text-sm font-semibold text-slate-900">{{ $user->name }}</dd>
+                                        </div>
+                                        <div class="mt-2">
+                                            <dt class="text-xs font-medium text-slate-500">Email</dt>
+                                            <dd class="mt-0.5 break-all text-sm text-slate-800">{{ $user->email }}</dd>
+                                        </div>
+                                    </dl>
+                                </x-slot:dialogFields>
+                            </x-confirm-form>
+                        @endif
+                    </td>
                 </tr>
             @endforeach
         </tbody>

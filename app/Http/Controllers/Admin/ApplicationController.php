@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateApplicationStatusRequest;
 use App\Models\Application;
 use App\Models\JobListing;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -126,8 +127,28 @@ class ApplicationController extends Controller
 
     public function updateStatus(UpdateApplicationStatusRequest $request, Application $application): RedirectResponse
     {
+        if (! $application->canChangeStatus()) {
+            return back()->with('error', 'Lamaran ini dibatalkan oleh pelamar dan tidak dapat diubah.');
+        }
+
         Gate::authorize('updateStatus', $application);
-        $application->update($request->validated());
+        $attributes = $request->validated();
+        $updated = DB::transaction(function () use ($application, $attributes): bool {
+            $lockedApplication = Application::query()->lockForUpdate()->findOrFail($application->id);
+
+            if (! $lockedApplication->canChangeStatus()) {
+                return false;
+            }
+
+            Gate::authorize('updateStatus', $lockedApplication);
+            $lockedApplication->update($attributes);
+
+            return true;
+        });
+
+        if (! $updated) {
+            return back()->with('error', 'Lamaran ini dibatalkan oleh pelamar dan tidak dapat diubah.');
+        }
 
         return back()->with('status', 'Status lamaran berhasil diperbarui.');
     }

@@ -4,9 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use RuntimeException;
 
 class UserController extends Controller
 {
@@ -72,5 +76,60 @@ class UserController extends Controller
             'sort',
             'filterChips',
         ));
+    }
+
+    public function destroy(User $user): RedirectResponse
+    {
+        $actor = request()->user();
+
+        if ($actor->is($user)) {
+            return redirect()->route('admin.users.index')
+                ->with('error', 'Akun admin yang sedang digunakan tidak dapat dihapus.');
+        }
+
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.users.index')
+                ->with('error', 'Akun ber-role Admin tidak dapat dihapus dari halaman ini.');
+        }
+
+        Gate::authorize('delete', $user);
+
+        DB::transaction(function () use ($actor, $user): void {
+            $user = User::query()->lockForUpdate()->findOrFail($user->getKey());
+
+            if ($actor->is($user)) {
+                abort(403, 'Akun admin yang sedang digunakan tidak dapat dihapus.');
+            }
+
+            if ($user->isAdmin()) {
+                abort(403, 'Akun ber-role Admin tidak dapat dihapus dari halaman ini.');
+            }
+
+            Gate::authorize('delete', $user);
+
+            $files = [
+                'public' => array_values(array_filter([$user->avatar])),
+                'local' => [
+                    ...$user->applications()->whereNotNull('cv_path')->pluck('cv_path')->all(),
+                    ...$user->subscriptions()->whereNotNull('payment_proof')->pluck('payment_proof')->all(),
+                ],
+            ];
+
+            foreach ($files as $disk => $paths) {
+                if ($paths !== [] && ! Storage::disk($disk)->delete($paths)) {
+                    throw new RuntimeException("Berkas akun gagal dibersihkan dari penyimpanan {$disk}.");
+                }
+            }
+
+            DB::table('sessions')->where('user_id', $user->getKey())->delete();
+            DB::table('password_reset_tokens')->where('email', $user->email)->delete();
+
+            if (! $user->delete()) {
+                throw new RuntimeException('Akun pengguna gagal dihapus.');
+            }
+        });
+
+        return redirect()->route('admin.users.index')
+            ->with('status', 'Akun pengguna dan data terkait berhasil dihapus.');
     }
 }

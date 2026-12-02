@@ -43,6 +43,7 @@ class EmailVerificationDeliveryTest extends TestCase
             'name' => 'Budi Santoso',
             'email' => 'budi@example.com',
             'password' => 'Rahasia123!',
+            'password_confirmation' => 'Rahasia123!',
             'role' => 'pengguna',
         ]);
 

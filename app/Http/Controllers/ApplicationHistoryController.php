@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Application;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -56,8 +57,29 @@ class ApplicationHistoryController extends Controller
 
     public function cancel(Application $application): RedirectResponse
     {
+        if (! $application->canChangeStatus()) {
+            return redirect()->route('riwayat.show', $application)
+                ->with('error', 'Lamaran ini dibatalkan oleh pelamar dan tidak dapat diubah.');
+        }
+
         Gate::authorize('cancel', $application);
-        $application->update(['status' => 'Dibatalkan']);
+        $cancelled = DB::transaction(function () use ($application): bool {
+            $lockedApplication = Application::query()->lockForUpdate()->findOrFail($application->id);
+
+            if (! $lockedApplication->canChangeStatus()) {
+                return false;
+            }
+
+            Gate::authorize('cancel', $lockedApplication);
+            $lockedApplication->update(['status' => 'Dibatalkan']);
+
+            return true;
+        });
+
+        if (! $cancelled) {
+            return redirect()->route('riwayat.show', $application)
+                ->with('error', 'Lamaran ini dibatalkan oleh pelamar dan tidak dapat diubah.');
+        }
 
         return redirect()->route('riwayat.show', $application)->with('status', 'Lamaran dibatalkan');
     }

@@ -140,6 +140,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/{training}/edit', [AdminTrainingController::class, 'edit'])->name('edit');
             Route::put('/{training}', [AdminTrainingController::class, 'update'])->middleware('throttle:uploads')->name('update');
             Route::get('/{training}/peserta', [AdminTrainingController::class, 'participants'])->name('participants');
+            Route::patch('/{training}/peserta/{enrollment}/hadir', [AdminTrainingController::class, 'markAttendance'])->name('attendance.mark');
             Route::patch('/{training}/peserta/{enrollment}/sertifikat', [AdminTrainingController::class, 'issueCertificate'])->name('certificate.issue');
             Route::delete('/{training}', [AdminTrainingController::class, 'destroy'])->name('destroy');
         });
@@ -152,5 +153,6 @@ Route::middleware('auth')->group(function () {
         Route::patch('/langganan/{subscription}/verifikasi', [AdminSubscriptionController::class, 'verify'])->name('subscriptions.verify');
         Route::get('/langganan/{subscription}/bukti', [AdminSubscriptionController::class, 'downloadProof'])->name('subscriptions.proof');
         Route::get('/pengguna', [AdminUserController::class, 'index'])->name('users.index');
+        Route::delete('/pengguna/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
     });
 });

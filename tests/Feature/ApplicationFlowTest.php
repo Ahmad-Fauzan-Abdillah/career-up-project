@@ -201,6 +201,50 @@ class ApplicationFlowTest extends TestCase
         $this->assertStringContainsString('Silakan jadwalkan wawancara.', $statusNotification->message);
     }
 
+    public function test_cancelled_application_cannot_be_changed_and_creates_no_notifications(): void
+    {
+        $user = User::factory()->create(['role' => 'pengguna', 'is_notification_active' => true]);
+        $admin = User::factory()->create(['role' => 'admin']);
+        $application = Application::factory()
+            ->for($user)
+            ->for($this->createJob(), 'jobListing')
+            ->create([
+                'status' => 'Dibatalkan',
+                'notes' => 'Catatan sebelum pembatalan',
+            ]);
+        $notificationCount = $user->userNotifications()->count();
+        $message = 'Lamaran ini dibatalkan oleh pelamar dan tidak dapat diubah.';
+
+        $this->actingAs($admin)
+            ->from(route('admin.applications.show', $application))
+            ->patch(route('admin.applications.update', $application), [
+                'status' => 'status-tidak-valid',
+                'notes' => 'Perubahan tidak boleh disimpan.',
+            ])
+            ->assertRedirect(route('admin.applications.show', $application))
+            ->assertSessionHas('error', $message);
+
+        $this->assertDatabaseHas('applications', [
+            'id' => $application->id,
+            'status' => 'Dibatalkan',
+            'notes' => 'Catatan sebelum pembatalan',
+        ]);
+        $this->assertSame($notificationCount, $user->userNotifications()->count());
+
+        $this->actingAs($user)
+            ->from(route('riwayat.show', $application))
+            ->patch(route('riwayat.cancel', $application))
+            ->assertRedirect(route('riwayat.show', $application))
+            ->assertSessionHas('error', $message);
+
+        $this->assertDatabaseHas('applications', [
+            'id' => $application->id,
+            'status' => 'Dibatalkan',
+            'notes' => 'Catatan sebelum pembatalan',
+        ]);
+        $this->assertSame($notificationCount, $user->userNotifications()->count());
+    }
+
     public function test_unverified_user_can_enter_but_cannot_apply(): void
     {
         $user = User::factory()->unverified()->create(['role' => 'pengguna']);

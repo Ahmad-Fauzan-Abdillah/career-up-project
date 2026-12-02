@@ -1,7 +1,7 @@
 @props([
-    'name',
+    'name' => 'file',
     'label' => null,
-    'buttonText',
+    'buttonText' => 'Pilih file',
     'accept' => null,
     'help' => null,
     'required' => false,
@@ -27,7 +27,7 @@
     @if($label)
         <label for="{{ $inputId }}" class="cu-label">{{ $label }}</label>
     @endif
-    <div x-data="{ fileName: '', previewUrl: '', previewEnabled: @js((bool) $preview) }">
+    <div x-data="{ fileName: '', previewUrl: '', previewEnabled: @js((bool) $preview) }" class="relative">
         <input
             x-ref="file"
             id="{{ $inputId }}"
@@ -56,7 +56,7 @@
             </label>
             <span class="min-w-0 flex-1 truncate text-sm text-slate-600" aria-live="polite" x-text="fileName || 'Belum ada file dipilih'">Belum ada file dipilih</span>
             <button type="button" class="min-h-10 rounded-lg px-3 text-sm font-semibold text-rose-700 underline disabled:cursor-not-allowed disabled:opacity-50"
-                    :disabled="!fileName" @click="if (previewUrl) URL.revokeObjectURL(previewUrl); $refs.file.value = ''; fileName = ''; previewUrl = ''" aria-label="Hapus file terpilih">
+                    :disabled="!fileName" @click="if (previewUrl) URL.revokeObjectURL(previewUrl); $refs.file.value = ''; fileName = ''; previewUrl = ''; $nextTick(() => $refs.file.focus({ preventScroll: true }))" aria-label="Hapus file terpilih">
                 Hapus
             </button>
         </div>

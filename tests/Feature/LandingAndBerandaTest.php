@@ -6,6 +6,7 @@ use App\Models\JobListing;
 use App\Models\Training;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class LandingAndBerandaTest extends TestCase
@@ -19,7 +20,7 @@ class LandingAndBerandaTest extends TestCase
             ->assertSee('Temukan peluang yang membawamu lebih maju.')
             ->assertSee('Belum ada lowongan. Pantau terus ya!')
             ->assertSee('Belum ada program magang.')
-            ->assertSee('Belum ada pelatihan.');
+            ->assertSee('Belum ada pelatihan yang dijadwalkan. Pantau terus ya!');
     }
 
     public function test_landing_only_displays_published_jobs_and_trainings(): void
@@ -41,6 +42,63 @@ class LandingAndBerandaTest extends TestCase
             ->assertSee($publishedTraining->title)
             ->assertDontSee('Posisi Draft')
             ->assertDontSee('Kelas Draft');
+    }
+
+    public function test_landing_excludes_expired_opportunities_and_finished_trainings(): void
+    {
+        $this->travelTo(now()->setTime(12, 0));
+        Cache::forget('landing.statistics.v1');
+
+        $openJob = JobListing::factory()->published()->create([
+            'title' => 'Lowongan Masih Terbuka',
+            'is_featured' => true,
+        ]);
+        JobListing::factory()->published()->create([
+            'title' => 'Lowongan Sudah Lewat',
+            'is_featured' => true,
+            'deadline' => today()->subDay(),
+        ]);
+        $openInternship = JobListing::factory()->internship()->published()->create([
+            'title' => 'Magang Masih Terbuka',
+        ]);
+        JobListing::factory()->internship()->published()->create([
+            'title' => 'Magang Sudah Lewat',
+            'deadline' => today()->subDay(),
+        ]);
+
+        $upcomingTraining = Training::factory()->published()->create([
+            'title' => 'Pelatihan Mendatang',
+        ]);
+        $ongoingTraining = Training::factory()->published()->create([
+            'title' => 'Pelatihan Sedang Berlangsung',
+            'schedule_date' => today(),
+            'start_time' => now()->subHour()->format('H:i:s'),
+            'end_time' => now()->addHour()->format('H:i:s'),
+        ]);
+        Training::factory()->published()->create([
+            'title' => 'Pelatihan Selesai',
+            'schedule_date' => today()->subDay(),
+        ]);
+
+        $response = $this->get('/')
+            ->assertOk()
+            ->assertSee($openJob->title)
+            ->assertSee($openInternship->title)
+            ->assertSee($upcomingTraining->title)
+            ->assertSee($ongoingTraining->title)
+            ->assertDontSee('Lowongan Sudah Lewat')
+            ->assertDontSee('Magang Sudah Lewat')
+            ->assertDontSee('Pelatihan Selesai');
+
+        $response->assertViewHas('featuredTrainings', function ($trainings) use ($upcomingTraining, $ongoingTraining): bool {
+            return $trainings->pluck('id')->sort()->values()->all()
+                === collect([$upcomingTraining->id, $ongoingTraining->id])->sort()->values()->all();
+        });
+        $response->assertViewHas('statistics', function ($statistics): bool {
+            return $statistics->get('Lowongan tersedia') === 1
+                && $statistics->get('Program magang') === 1
+                && $statistics->get('Pelatihan') === 2;
+        });
     }
 
     public function test_authenticated_user_visiting_landing_is_redirected_to_beranda(): void

@@ -11,4 +11,14 @@ class TrainingEnrollmentPolicy
     {
         return $user->isAdmin() || $enrollment->user_id === $user->id;
     }
+
+    public function markAttendance(User $user, TrainingEnrollment $enrollment): bool
+    {
+        return $user->isAdmin();
+    }
+
+    public function issueCertificate(User $user, TrainingEnrollment $enrollment): bool
+    {
+        return $user->isAdmin();
+    }
 }

@@ -28,13 +28,13 @@ class RegisterRequest extends FormRequest
             'password' => [
                 'required',
                 'string',
+                'confirmed',
                 Password::min(8)
                     ->mixedCase()
                     ->letters()
                     ->numbers()
                     ->symbols(),
             ],
-            'role' => ['required', 'in:admin,pengguna'],
         ];
     }
 
@@ -55,8 +55,7 @@ class RegisterRequest extends FormRequest
             'email.unique' => 'Alamat email sudah terdaftar di sistem.',
             'password.required' => 'Kata sandi wajib diisi.',
             'password.min' => 'Kata sandi minimal harus 8 karakter.',
-            'role.required' => 'Peran akun wajib dipilih.',
-            'role.in' => 'Pilihan peran akun tidak valid.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ];
     }
 }

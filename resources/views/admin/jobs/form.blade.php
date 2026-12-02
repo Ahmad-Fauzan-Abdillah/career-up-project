@@ -123,7 +123,7 @@
         </x-form-field>
 
         <x-form-field name="is_featured" label="Peluang pilihan" status="optional" help="Tampil di landing page dengan lencana Pilihan.">
-            <label for="is_featured" class="inline-flex min-h-10 cursor-pointer items-center gap-3 text-sm text-slate-700">
+            <label for="is_featured" class="relative inline-flex min-h-10 cursor-pointer items-center gap-3 text-sm text-slate-700">
                 <input id="is_featured" type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $job->is_featured))
                     class="peer sr-only"
                     aria-describedby="is_featured-help{{ $errors->has('is_featured') ? ' is_featured-error' : '' }}" aria-invalid="{{ $errors->has('is_featured') ? 'true' : 'false' }}">
